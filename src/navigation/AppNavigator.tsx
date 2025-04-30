@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { NavigationContainer } from "@react-navigation/native";
 import { createStackNavigator } from "@react-navigation/stack";
 import { createDrawerNavigator } from "@react-navigation/drawer";
-import { useWindowDimensions, Platform, View } from "react-native";
+import { useWindowDimensions, Platform, View, StyleSheet } from "react-native";
 
 import { useAuth } from "../context/AuthContext";
 import Sidebar from "../components/Sidebar";
@@ -145,10 +145,20 @@ const AppNavigator: React.FC = () => {
   console.log("AppNavigator rendering, user:", user);
 
   return (
-    <NavigationContainer>
-      {!user ? <AuthStack /> : <AdminDrawer />}
-    </NavigationContainer>
+    <View style={styles.container}>
+      <NavigationContainer>
+        {!user ? <AuthStack /> : <AdminDrawer />}
+      </NavigationContainer>
+    </View>
   );
 };
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    width: "100%",
+    height: "100%",
+  },
+});
 
 export default AppNavigator;

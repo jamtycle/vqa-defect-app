@@ -93,4 +93,27 @@ export default StyleSheet.create({
     justifyContent: "center", // vertically center
     alignItems: "center", // horizontally center
   },
+  tableHeader: {
+    flexDirection: "row",
+    backgroundColor: "#f5f5f5",
+    borderBottomWidth: 1,
+    borderBottomColor: "#E7E0EC",
+    paddingHorizontal: 15,
+  },
+  tableHeaderText: {
+    flex: 1,
+    fontSize: 14,
+    fontWeight: "600",
+    color: "rgba(28, 27, 31, 0.87)",
+    paddingVertical: 12,
+    textAlign: "left",
+  },
+  tableHeaderTextCenter: {
+    flex: 1,
+    fontSize: 14,
+    fontWeight: "600",
+    color: "rgba(28, 27, 31, 0.87)",
+    paddingVertical: 12,
+    textAlign: "center",
+  },
 });

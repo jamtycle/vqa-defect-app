@@ -4,6 +4,7 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
+  Pressable,
   ScrollView,
 } from "react-native";
 import { DataTable } from "react-native-paper";
@@ -29,6 +30,7 @@ export default function HistoryScreen() {
   const [selectedProcess, setSelectedProcess] = useState<ProcessHistory | null>(
     null
   );
+  const [hoveredId, setHoveredId] = useState<number | null>(null);
 
   //TODO Mock data - replace with real data later
   const processHistory: ProcessHistory[] = [
@@ -87,28 +89,29 @@ export default function HistoryScreen() {
 
   const renderListView = () => (
     <View style={styles.listContainer}>
-      <DataTable>
-        <DataTable.Header>
-          <DataTable.Title>Part Name</DataTable.Title>
-          <DataTable.Title numeric>Date</DataTable.Title>
-          <DataTable.Title numeric>Defective</DataTable.Title>
-          <DataTable.Title numeric>Non-Defective</DataTable.Title>
-        </DataTable.Header>
-
-        {processHistory.map((process) => (
-          <TouchableOpacity
-            key={process.id}
-            onPress={() => setSelectedProcess(process)}
-          >
-            <DataTable.Row>
-              <DataTable.Cell>{process.partName}</DataTable.Cell>
-              <DataTable.Cell numeric>{process.date}</DataTable.Cell>
-              <DataTable.Cell numeric>{process.defective}</DataTable.Cell>
-              <DataTable.Cell numeric>{process.nonDefective}</DataTable.Cell>
-            </DataTable.Row>
-          </TouchableOpacity>
-        ))}
-      </DataTable>
+      <View style={styles.tableHeader}>
+        <Text style={styles.tableHeaderText}>Part Name</Text>
+        <Text style={styles.tableHeaderTextCenter}>Date</Text>
+        <Text style={styles.tableHeaderTextCenter}>Defective</Text>
+        <Text style={styles.tableHeaderTextCenter}>Non-Defective</Text>
+      </View>
+      {processHistory.map((process) => (
+        <Pressable
+          key={process.id}
+          onPress={() => setSelectedProcess(process)}
+          onHoverIn={() => setHoveredId(process.id)}
+          onHoverOut={() => setHoveredId(null)}
+          style={[
+            styles.tableRow,
+            hoveredId === process.id && styles.tableRowHovered,
+          ]}
+        >
+          <Text style={styles.tableCell}>{process.partName}</Text>
+          <Text style={styles.tableCellCenter}>{process.date}</Text>
+          <Text style={styles.tableCellCenter}>{process.defective}</Text>
+          <Text style={styles.tableCellCenter}>{process.nonDefective}</Text>
+        </Pressable>
+      ))}
     </View>
   );
 
@@ -135,13 +138,17 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#fff",
-    padding: 20,
+    width: "100%",
+    minHeight: "100%",
+    position: "relative",
   },
   listContainer: {
     flex: 1,
+    overflow: "hidden",
   },
   detailContainer: {
     flex: 1,
+    overflow: "hidden",
   },
   header: {
     marginBottom: 20,
@@ -182,5 +189,56 @@ const styles = StyleSheet.create({
     color: "#5F46BD",
     fontSize: 16,
     fontWeight: "500",
+  },
+  tableHeader: {
+    flexDirection: "row",
+    backgroundColor: "#f5f5f5",
+    borderBottomWidth: 1,
+    borderBottomColor: "#E7E0EC",
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+  },
+  tableHeaderText: {
+    flex: 1,
+    fontSize: 14,
+    fontWeight: "600",
+    color: "rgba(28, 27, 31, 0.87)",
+    textAlign: "left",
+    paddingHorizontal: 8,
+  },
+  tableHeaderTextCenter: {
+    flex: 1,
+    fontSize: 14,
+    fontWeight: "600",
+    color: "rgba(28, 27, 31, 0.87)",
+    textAlign: "center",
+    paddingHorizontal: 8,
+  },
+  tableRow: {
+    flexDirection: "row",
+    backgroundColor: "#fff",
+    borderBottomWidth: 1,
+    borderBottomColor: "#E7E0EC",
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    alignItems: "center",
+    cursor: "pointer",
+  },
+  tableRowHovered: {
+    backgroundColor: "#f0f0f5",
+  },
+  tableCell: {
+    flex: 1,
+    fontSize: 14,
+    color: "rgb(28, 27, 31)",
+    paddingHorizontal: 8,
+    textAlign: "left",
+  },
+  tableCellCenter: {
+    flex: 1,
+    fontSize: 14,
+    color: "rgb(28, 27, 31)",
+    paddingHorizontal: 8,
+    textAlign: "center",
   },
 });

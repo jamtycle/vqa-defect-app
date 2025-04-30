@@ -295,6 +295,8 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: "row",
     backgroundColor: "#f5f6fa",
+    width: "100%",
+    height: "100%",
   },
   leftPanel: {
     width: 300,
@@ -302,10 +304,14 @@ const styles = StyleSheet.create({
     borderRightColor: "#e1e1e1",
     padding: 20,
     backgroundColor: "white",
+    height: "100%",
+    overflow: "scroll",
   },
   rightPanel: {
     flex: 1,
     padding: 20,
+    overflow: "scroll",
+    height: "100%",
   },
   title: {
     fontSize: 24,

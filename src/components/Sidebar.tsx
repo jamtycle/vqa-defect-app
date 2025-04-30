@@ -130,11 +130,10 @@ const styles = StyleSheet.create({
     backgroundColor: "#f8fafc",
   },
   contentContainer: {
-    flex: 1,
+    flexGrow: 1,
   },
   header: {
-    padding: 12,
-    paddingTop: 16,
+    padding: 16,
   },
   title: {
     color: "#1a1a1a",
@@ -151,6 +150,7 @@ const styles = StyleSheet.create({
   },
   menuContainer: {
     flex: 1,
+    paddingBottom: 20,
   },
   sectionHeader: {
     color: "#6b7280",
@@ -166,7 +166,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   footer: {
-    padding: 12,
+    padding: 16,
   },
   logoutButton: {
     borderColor: "#ef4444",

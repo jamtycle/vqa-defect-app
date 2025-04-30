@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { View, StyleSheet } from "react-native";
+import { View, Text, StyleSheet } from "react-native";
 import { DataTable, Button, TextInput, IconButton } from "react-native-paper";
 import AddUserModal from "../components/AddUserModal";
 import UpdateUserModal from "../components/UpdateUserModal";
@@ -78,22 +78,38 @@ export default function ManageUsersScreen() {
 
       <DataTable style={styles.table}>
         <DataTable.Header style={styles.tableHeader}>
-          <DataTable.Title>Username</DataTable.Title>
-          <DataTable.Title>First name</DataTable.Title>
-          <DataTable.Title>Last name</DataTable.Title>
-          <DataTable.Title>Worker ID</DataTable.Title>
-          <DataTable.Title style={styles.actionsColumn}>
-            Actions
+          <DataTable.Title style={styles.headerCell}>
+            <Text style={styles.headerText}>Username</Text>
+          </DataTable.Title>
+          <DataTable.Title style={styles.headerCell}>
+            <Text style={styles.headerText}>First name</Text>
+          </DataTable.Title>
+          <DataTable.Title style={styles.headerCell}>
+            <Text style={styles.headerText}>Last name</Text>
+          </DataTable.Title>
+          <DataTable.Title style={styles.headerCell}>
+            <Text style={styles.headerText}>Worker ID</Text>
+          </DataTable.Title>
+          <DataTable.Title style={styles.actionHeaderCell}>
+            <Text style={styles.headerText}>Actions</Text>
           </DataTable.Title>
         </DataTable.Header>
 
         {filteredUsers.map((user) => (
           <DataTable.Row key={user.id} style={styles.tableRow}>
-            <DataTable.Cell>{user.username}</DataTable.Cell>
-            <DataTable.Cell>{user.firstName}</DataTable.Cell>
-            <DataTable.Cell>{user.lastName}</DataTable.Cell>
-            <DataTable.Cell>{user.workerId}</DataTable.Cell>
-            <DataTable.Cell style={styles.actionsCell}>
+            <DataTable.Cell style={styles.dataCell}>
+              <Text style={styles.cellText}>{user.username}</Text>
+            </DataTable.Cell>
+            <DataTable.Cell style={styles.dataCell}>
+              <Text style={styles.cellText}>{user.firstName}</Text>
+            </DataTable.Cell>
+            <DataTable.Cell style={styles.dataCell}>
+              <Text style={styles.cellText}>{user.lastName}</Text>
+            </DataTable.Cell>
+            <DataTable.Cell style={styles.dataCell}>
+              <Text style={styles.cellText}>{user.workerId}</Text>
+            </DataTable.Cell>
+            <DataTable.Cell style={styles.actionCell}>
               <IconButton
                 icon="pencil"
                 size={20}
@@ -172,23 +188,52 @@ const styles = StyleSheet.create({
   },
   table: {
     backgroundColor: "#fff",
+    borderRadius: 4,
+    overflow: "hidden",
   },
   tableHeader: {
-    backgroundColor: "#F5F5F5",
-    borderBottomWidth: 1,
-    borderBottomColor: "#E0E0E0",
+    backgroundColor: "#f5f5f5",
+    height: 56,
+    paddingHorizontal: 0,
+  },
+  headerCell: {
+    justifyContent: "center",
+    padding: 0,
+    paddingHorizontal: 16,
+  },
+  headerText: {
+    fontSize: 16,
+    fontWeight: "700",
+    color: "rgba(28, 27, 31, 0.6)",
+    fontFamily: 'Roboto, "Helvetica Neue", Helvetica, Arial, sans-serif',
+  },
+  actionHeaderCell: {
+    justifyContent: "flex-end",
+    padding: 0,
+    paddingHorizontal: 16,
   },
   tableRow: {
     borderBottomWidth: 1,
     borderBottomColor: "#E0E0E0",
+    height: 56,
   },
-  actionsColumn: {
-    flex: 0.5,
+  dataCell: {
+    justifyContent: "center",
+    alignItems: "flex-start",
+    padding: 0,
+    paddingHorizontal: 16,
   },
-  actionsCell: {
+  cellText: {
+    fontSize: 14,
+    color: "rgba(28, 27, 31, 0.87)",
+    fontFamily: 'Roboto, "Helvetica Neue", Helvetica, Arial, sans-serif',
+    lineHeight: 22,
+  },
+  actionCell: {
     flexDirection: "row",
     justifyContent: "flex-end",
-    paddingRight: 8,
+    padding: 0,
+    paddingHorizontal: 16,
   },
   actionButton: {
     margin: 0,
