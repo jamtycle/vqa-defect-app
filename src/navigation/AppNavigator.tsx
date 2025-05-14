@@ -16,7 +16,7 @@ import ReportsScreen from "../screens/ReportsScreen";
 import ManageUsersScreen from "../screens/ManageUsersScreen";
 import AccessLogsScreen from "../screens/AccessLogsScreen";
 import DashboardScreen from "../screens/DashboardScreen";
-import PartTrainingScreen from "screens/PartTrainingScreen";
+import PartTrainingScreen from "../screens/PartTrainingScreen";
 const Drawer = createDrawerNavigator();
 const Stack = createStackNavigator();
 
@@ -34,6 +34,7 @@ export type RootStackParamList = {
   ManageUsers: undefined;
   AccessLogs: undefined;
   Dashboard: undefined;
+  PartTraining: undefined;
 };
 
 const AuthStack: React.FC = () => (
@@ -112,6 +113,11 @@ const AdminDrawer: React.FC = () => {
         name="History"
         component={HistoryScreen}
         options={{ title: "Process History" }}
+      />
+      <Drawer.Screen
+        name="PartTraining"
+        component={PartTrainingScreen}
+        options={{ title: "Part Training" }}
       />
 
       {/* REPORTS + CONFIGURATION */}

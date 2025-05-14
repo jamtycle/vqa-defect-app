@@ -58,6 +58,13 @@ const Sidebar: React.FC<SidebarProps> = ({ userRole, logout, navigation }) => {
             onPress={() => navigation.navigate("History")}
             style={styles.menuItem}
           />
+          <List.Item
+            title="Part Training"
+            titleStyle={styles.menuItemTitle}
+            left={(props) => <List.Icon {...props} icon="brain" />}
+            onPress={() => navigation.navigate("PartTraining")}
+            style={styles.menuItem}
+          />
         </List.Section>
 
         {/* Reports */}
