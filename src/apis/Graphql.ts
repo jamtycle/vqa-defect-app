@@ -1,3 +1,5 @@
+import { url } from "./lib";
+
 interface GraphQLQuery {
     query: string;
     operation_name?: string;
@@ -24,8 +26,7 @@ interface GraphQLValue<T = any> {
 const executeGQL = async <T extends string>(
     _gql: GraphQLQuery,
 ): Promise<GraphQLValue> => {
-    const url = `http://localhost:8000/graphql`;
-    const res = await fetch(url, {
+    const res = await fetch(`${url}:8001/graphql`, {
         method: "POST",
         headers: {
             "content-type": "application/json",
