@@ -1,0 +1,42 @@
+.app-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  width: 100%;
+  overflow: hidden;
+}
+
+.main-container {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+}
+
+.content-area {
+  flex: 1;
+  overflow: auto;
+  padding: 20px;
+  transition: margin-left 0.3s ease;
+  height: 100%;
+}
+
+/* Desktop styles - sidebar takes up space */
+@media (min-width: 769px) {
+  .content-area.sidebar-open {
+    margin-left: 0; /* Sidebar takes its own space */
+  }
+}
+
+/* Mobile styles - sidebar overlays content */
+@media (max-width: 768px) {
+  .content-area {
+    width: 100%;
+    margin-left: 0 !important; /* Never have margin on mobile */
+    padding: 16px; /* Slightly reduced padding on mobile */
+  }
+
+  .dashboard-card {
+    padding: 12px !important;
+  }
+}

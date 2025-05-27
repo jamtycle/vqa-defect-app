@@ -1,0 +1,12 @@
+.process-history-container {
+  width: 100%;
+}
+
+.page-title {
+  margin-bottom: 24px !important;
+}
+
+.MuiTableCell-head {
+  background-color: #f5f5f5;
+  font-weight: 600 !important;
+}

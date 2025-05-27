@@ -1,0 +1,63 @@
+.manage-users-container {
+  width: 100%;
+}
+
+.page-title {
+  margin-bottom: 24px !important;
+}
+
+.table-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 16px;
+}
+
+.role-badge {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.role-badge.admin {
+  background-color: #e8f0fe;
+  color: #1a73e8;
+}
+
+.role-badge.supervisor {
+  background-color: #e6f4ea;
+  color: #137333;
+}
+
+.role-badge.operator {
+  background-color: #fce8e6;
+  color: #c5221f;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.status-badge.active {
+  background-color: #e6f4ea;
+  color: #137333;
+}
+
+.status-badge.inactive {
+  background-color: #f1f3f4;
+  color: #5f6368;
+}
+
+.status-switch {
+  margin-top: 24px !important;
+}
+
+.MuiTableCell-head {
+  background-color: #f5f5f5;
+  font-weight: 600 !important;
+}

@@ -2,30 +2,50 @@ const path = require("path");
 const HtmlWebpackPlugin = require("html-webpack-plugin");
 
 module.exports = {
-  entry: "./index.web.js",
+  entry: "./src/web-app/index.js",
   output: {
-    path: path.join(__dirname, "dist"),
+    path: path.resolve(__dirname, "dist"),
     filename: "bundle.js",
+    publicPath: "/",
   },
   module: {
     rules: [
       {
-        test: /\.(js|jsx)$/,
+        test: /\.(js|jsx|ts|tsx)$/,
         exclude: /node_modules/,
         use: {
           loader: "babel-loader",
           options: {
-            presets: ["@babel/preset-env", "@babel/preset-react"],
+            presets: [
+              "@babel/preset-env",
+              "@babel/preset-react",
+              "@babel/preset-typescript",
+            ],
           },
         },
+      },
+      {
+        test: /\.css$/,
+        use: ["style-loader", "css-loader"],
+      },
+      {
+        test: /\.(png|svg|jpg|jpeg|gif|wav)$/i,
+        type: "asset/resource",
+      },
+      {
+        test: /\.(woff|woff2|eot|ttf|otf)$/i,
+        type: "asset/resource",
       },
     ],
   },
   resolve: {
-    extensions: [".web.js", ".js", ".jsx"],
-    alias: {
-      "react-native$": "react-native-web",
+    extensions: [".js", ".jsx", ".ts", ".tsx"],
+    fallback: {
+      path: require.resolve("path-browserify"),
+      fs: false,
+      crypto: false,
     },
+    modules: [path.resolve(__dirname, "src/web-app"), "node_modules"],
   },
   plugins: [
     new HtmlWebpackPlugin({
@@ -33,9 +53,9 @@ module.exports = {
     }),
   ],
   devServer: {
-    static: {
-      directory: path.join(__dirname, "public"),
-    },
-    port: 3000,
+    historyApiFallback: true,
+    port: 3002,
+    open: true,
+    hot: true,
   },
 };

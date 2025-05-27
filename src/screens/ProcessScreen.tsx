@@ -1,20 +1,14 @@
 import React, { useState, useEffect, useRef } from "react";
-import {
-  View,
-  Text,
-  Modal,
-  Image,
-  StyleSheet,
-  TouchableOpacity,
-} from "react-native";
-import { Button } from "react-native-paper";
-import { Picker } from "@react-native-picker/picker";
-import { useRoute } from "@react-navigation/native";
-import * as Notifications from "expo-notifications";
-import { Audio } from "expo-av";
+import { useLocation } from "react-router-dom";
+import "./ProcessScreen.css";
+
+// Material UI components
+import { Button, CircularProgress, Modal } from "@mui/material";
+import { FormControl, InputLabel, Select, MenuItem } from "@mui/material";
+
+// Imports
 import { executeGQL, GQLEdge, GraphQLValue } from "../apis/Graphql";
-import { Duration } from "moment";
-import moment from "moment/moment";
+import moment from "moment";
 
 interface ProcessScreenProps {
   route?: {
@@ -44,7 +38,14 @@ interface ProcessImage {
 }
 
 export default function ProcessScreen({ route }: ProcessScreenProps) {
-  // let ws: WebSocket;
+  // Use React Router location instead of route.params
+  const location = useLocation();
+  const params = location.state as {
+    isNewProcess?: boolean;
+    selectedCamera?: string;
+    selectedPart?: string;
+  } | null;
+
   const ws = useRef<WebSocket>();
   const [showSelectionModal, setShowSelectionModal] = useState(false);
 
@@ -63,7 +64,7 @@ export default function ProcessScreen({ route }: ProcessScreenProps) {
     null
   );
 
-  const soundRef = useRef<Audio.Sound | null>(null);
+  const soundRef = useRef<HTMLAudioElement | null>(null);
 
   const wsInit = () => {
     ws.current = new WebSocket("http://localhost:8000/live");
@@ -81,16 +82,22 @@ export default function ProcessScreen({ route }: ProcessScreenProps) {
   };
 
   useEffect(() => {
-    if (route?.params?.isNewProcess) {
+    if (params?.isNewProcess) {
       setShowSelectionModal(true);
     }
 
-    if (route?.params?.selectedCamera) setCamera(route.params.selectedCamera);
-    if (route?.params?.selectedPart) setPart(route.params.selectedPart);
-  }, [route?.params]);
+    if (params?.selectedCamera) setCamera(params.selectedCamera);
+    if (params?.selectedPart) setPart(params.selectedPart);
+  }, [params]);
 
   useEffect(() => {
-    Notifications.requestPermissionsAsync();
+    // For web, we need to handle notifications differently
+    if ("Notification" in window) {
+      Notification.requestPermission();
+    }
+
+    // Initialize audio for notifications
+    soundRef.current = new Audio("/notification.wav");
 
     wsInit();
 
@@ -145,23 +152,22 @@ export default function ProcessScreen({ route }: ProcessScreenProps) {
 
     return () => {
       if (soundRef.current) {
-        soundRef.current.unloadAsync();
+        soundRef.current.pause();
+        soundRef.current = null;
+      }
+
+      if (ws.current) {
+        ws.current.close();
       }
     };
   }, []);
 
-  // Rework this to use websockets.
   useEffect(() => {
     if (!selectedProcess) return;
     console.log(ws.current);
     if (!ws || !ws.current?.OPEN) return;
 
     ws.current?.send(JSON.stringify(selectedProcess));
-    // if (selectedProcess && selectedProcess.status === "Running") {
-    //     notifyDefect();
-    // } else {
-    //     setLastDefectiveCount(null);
-    // }
   }, [selectedProcess]);
 
   useEffect(() => {
@@ -216,24 +222,19 @@ export default function ProcessScreen({ route }: ProcessScreenProps) {
   };
 
   const notifyDefect = async () => {
-    await Notifications.scheduleNotificationAsync({
-      content: {
-        title: "Defect Detected!",
+    // Web notification
+    if ("Notification" in window && Notification.permission === "granted") {
+      new Notification("Defect Detected!", {
         body: "A defect was detected during the process.",
-        sound: true,
-      },
-      trigger: null,
-    });
-    // sound
+        icon: "/logo192.png",
+      });
+    }
+
+    // Play sound
     try {
       if (soundRef.current) {
-        await soundRef.current.replayAsync();
-      } else {
-        const { sound } = await Audio.Sound.createAsync(
-          require("../assets/notification.wav")
-        );
-        soundRef.current = sound;
-        await sound.playAsync();
+        soundRef.current.currentTime = 0;
+        soundRef.current.play();
       }
     } catch (e) {
       console.warn("Failed to play notification sound", e);
@@ -253,272 +254,168 @@ export default function ProcessScreen({ route }: ProcessScreenProps) {
       return () => clearInterval(interval);
     }, [start_date]);
 
-    return elapsed;
+    return <span>{elapsed}</span>;
   };
 
   return (
-    <View style={styles.container}>
+    <div className="process-container">
       {/* Left Panel - Active Processes List */}
-      <View style={styles.leftPanel}>
-        <Text style={styles.title}>Active Processes</Text>
-        {activeProcesses.map((process, i) => (
-          <View
-            key={i}
-            style={[
-              styles.processItem,
-              selectedProcess?.nodeId === process.node.nodeId &&
-                styles.selectedProcess,
-            ]}
-          >
-            <TouchableOpacity
-              style={styles.processButton}
-              onPress={() => handleProcessSelect(process.node)}
+      <div className="process-leftPanel">
+        <h2 className="process-title">Active Processes</h2>
+        <div className="process-list">
+          {activeProcesses.map((process, i) => (
+            <div
+              key={i}
+              className={`process-item ${
+                selectedProcess?.nodeId === process.node.nodeId
+                  ? "process-selectedProcess"
+                  : ""
+              }`}
             >
-              <Text style={styles.processName}>{process.node.name}</Text>
-              <Text style={styles.processTime}>
-                Running for: <ShowTimer start_date={process.node.start_date} />
-              </Text>
-            </TouchableOpacity>
-          </View>
-        ))}
+              <button
+                className="process-button"
+                onClick={() => handleProcessSelect(process.node)}
+              >
+                <div className="process-name">{process.node.name}</div>
+                <div className="process-time">
+                  Running for:{" "}
+                  <ShowTimer start_date={process.node.start_date} />
+                </div>
+              </button>
+            </div>
+          ))}
+        </div>
         <Button
-          mode="contained"
-          onPress={() => setShowSelectionModal(true)}
-          style={styles.addButton}
+          variant="contained"
+          onClick={() => setShowSelectionModal(true)}
+          className="process-addButton"
         >
           Add New Process
         </Button>
-      </View>
+      </div>
 
       {/* Right Panel - Selected Process Details */}
-      <View style={styles.rightPanel}>
+      <div className="process-rightPanel">
         {selectedProcess ? (
           <>
-            <View style={styles.processHeader}>
-              <Text style={styles.processTitle}>
+            <div className="process-header">
+              <h2 className="process-processTitle">
                 Part: {selectedProcess.name}
-              </Text>
-              <Text>
+              </h2>
+              <p>
                 Non-Defective:{" "}
                 {imagesProcessed.filter((x) => x.data === 1).length}
-              </Text>
-              <Text>
+              </p>
+              <p>
                 Defective: {imagesProcessed.filter((x) => x.data === 0).length}
-              </Text>
-              <Text>
+              </p>
+              <p>
                 Running for:{" "}
                 <ShowTimer start_date={selectedProcess.start_date} />
-              </Text>
-            </View>
+              </p>
+            </div>
 
-            <View style={styles.imageContainer}>
-              <Image
-                source={{
-                  uri: `data:image/png;base64,${imagesProcessed.at(-1)?.image}`,
-                }}
-                style={styles.processImage}
-                resizeMode="contain"
-              />
-            </View>
+            <div className="process-imageContainer">
+              {imagesProcessed.length > 0 ? (
+                <img
+                  src={`data:image/png;base64,${imagesProcessed.at(-1)?.image}`}
+                  className="process-image"
+                  alt="Process result"
+                />
+              ) : (
+                <div className="process-noImage">No images processed yet</div>
+              )}
+            </div>
 
-            <View style={styles.controlButtons}>
-              <Button mode="contained" style={styles.controlButton}>
+            <div className="process-controlButtons">
+              <Button variant="contained" className="process-controlButton">
                 {selectedProcess.status === "Running"
                   ? "⏸️ Pause"
                   : "▶️ Resume"}
               </Button>
               <Button
-                mode="contained"
-                onPress={() => handleStopProgram(selectedProcess.nodeId)}
-                style={styles.controlButton}
+                variant="contained"
+                onClick={() => handleStopProgram(selectedProcess.nodeId)}
+                className="process-controlButton"
               >
                 Stop Program
               </Button>
               <Button
-                mode="contained"
-                onPress={() => handleFinishProcess(selectedProcess.nodeId)}
-                style={[styles.controlButton, styles.finishButton]}
+                variant="contained"
+                onClick={() => handleFinishProcess(selectedProcess.nodeId)}
+                className="process-finishButton process-controlButton"
               >
                 Finish Process
               </Button>
-            </View>
+            </div>
           </>
         ) : (
-          <Text style={styles.noSelection}>
+          <p className="process-noSelection">
             Select a process to view details
-          </Text>
+          </p>
         )}
-      </View>
+      </div>
 
       {/* Selection Modal */}
-      <Modal visible={showSelectionModal} transparent animationType="slide">
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>Start New Process</Text>
+      <Modal
+        open={showSelectionModal}
+        onClose={() => setShowSelectionModal(false)}
+      >
+        <div className="process-modalContent">
+          <h3 className="process-modalTitle">Start New Process</h3>
 
-            <Text>Camera Selector</Text>
-            <Picker
-              selectedValue={camera}
-              onValueChange={setCamera}
-              style={styles.picker}
-            >
-              <Picker.Item label="Select Camera" enabled={false} value="" />
-              {cameraList.map((x, i) => (
-                <Picker.Item
-                  key={i}
-                  label={x.node.camera_name}
-                  value={x.node.camera_serial}
-                />
-              ))}
-            </Picker>
-
-            <Text>Part Selector</Text>
-            <Picker
-              selectedValue={part}
-              onValueChange={setPart}
-              style={styles.picker}
-            >
-              <Picker.Item label="Select Part" enabled={false} value="" />
-              {partList.map((x, i) => (
-                <Picker.Item
-                  key={i}
-                  label={x.node.part_name}
-                  value={x.node.nodeId}
-                />
-              ))}
-            </Picker>
-
-            <View style={styles.modalButtons}>
-              <Button onPress={() => setShowSelectionModal(false)}>
-                Cancel
-              </Button>
-              <Button
-                mode="contained"
-                onPress={handleStartProcess}
-                disabled={!camera || !part}
+          <div className="form-group">
+            <FormControl fullWidth margin="normal">
+              <InputLabel>Camera Selector</InputLabel>
+              <Select
+                value={camera}
+                onChange={(e) => setCamera(e.target.value)}
+                label="Camera Selector"
               >
-                Start Process
-              </Button>
-            </View>
-          </View>
-        </View>
+                <MenuItem value="" disabled>
+                  Select Camera
+                </MenuItem>
+                {cameraList.map((x, i) => (
+                  <MenuItem key={i} value={x.node.camera_serial}>
+                    {x.node.camera_name}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+          </div>
+
+          <div className="form-group">
+            <FormControl fullWidth margin="normal">
+              <InputLabel>Part Selector</InputLabel>
+              <Select
+                value={part}
+                onChange={(e) => setPart(e.target.value)}
+                label="Part Selector"
+              >
+                <MenuItem value="" disabled>
+                  Select Part
+                </MenuItem>
+                {partList.map((x, i) => (
+                  <MenuItem key={i} value={x.node.nodeId}>
+                    {x.node.part_name}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+          </div>
+
+          <div className="process-modalButtons">
+            <Button onClick={() => setShowSelectionModal(false)}>Cancel</Button>
+            <Button
+              variant="contained"
+              onClick={handleStartProcess}
+              disabled={!camera || !part}
+            >
+              Start Process
+            </Button>
+          </div>
+        </div>
       </Modal>
-    </View>
+    </div>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    flexDirection: "row",
-    backgroundColor: "#f5f6fa",
-    width: "100%",
-    height: "100%",
-  },
-  leftPanel: {
-    width: 300,
-    borderRightWidth: 1,
-    borderRightColor: "#e1e1e1",
-    padding: 20,
-    backgroundColor: "white",
-    height: "100%",
-    overflow: "scroll",
-  },
-  rightPanel: {
-    flex: 1,
-    padding: 20,
-    overflow: "scroll",
-    height: "100%",
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: "bold",
-    marginBottom: 20,
-  },
-  processItem: {
-    backgroundColor: "#f5f5f5",
-    marginBottom: 10,
-    borderRadius: 8,
-    overflow: "hidden",
-  },
-  selectedProcess: {
-    backgroundColor: "#e8e4f3",
-    borderColor: "#5F46BD",
-    borderWidth: 1,
-  },
-  processButton: {
-    padding: 15,
-  },
-  processName: {
-    fontSize: 18,
-    fontWeight: "500",
-  },
-  processTime: {
-    color: "#666",
-    marginTop: 4,
-  },
-  addButton: {
-    marginTop: 20,
-  },
-  processHeader: {
-    marginBottom: 20,
-  },
-  processTitle: {
-    fontSize: 24,
-    fontWeight: "bold",
-    marginBottom: 10,
-  },
-  imageContainer: {
-    flex: 1,
-    backgroundColor: "#f0f0f0",
-    borderRadius: 8,
-    justifyContent: "center",
-    alignItems: "center",
-    marginBottom: 20,
-  },
-  processImage: {
-    width: "100%",
-    height: "100%",
-  },
-  controlButtons: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    gap: 10,
-  },
-  controlButton: {
-    flex: 1,
-  },
-  finishButton: {
-    backgroundColor: "#4CAF50",
-  },
-  noSelection: {
-    fontSize: 18,
-    color: "#666",
-    textAlign: "center",
-    marginTop: 40,
-  },
-  modalOverlay: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    backgroundColor: "rgba(0,0,0,0.5)",
-  },
-  modalContent: {
-    backgroundColor: "white",
-    padding: 20,
-    borderRadius: 10,
-    width: "80%",
-    maxWidth: 400,
-  },
-  modalTitle: {
-    fontSize: 18,
-    marginBottom: 20,
-  },
-  picker: {
-    marginBottom: 20,
-  },
-  modalButtons: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-  },
-});

@@ -1,84 +1,103 @@
 import React, { useState } from "react";
-import { View, TouchableOpacity, Alert } from "react-native";
-import { Text, TextInput, Button, Checkbox } from "react-native-paper";
 import { useAuth } from "../context/AuthContext";
-import loginStyles from "../styles/login.styles";
+import "./LoginScreen.css";
+
+// Material UI imports
+import {
+  TextField,
+  Button,
+  Checkbox,
+  FormControlLabel,
+  Card,
+  Typography,
+} from "@mui/material";
 
 export default function LoginScreen() {
-    const [username, setUsername] = useState("");
-    const [password, setPassword] = useState("");
-    const [rememberMe, setRememberMe] = useState(false);
-    const { login } = useAuth();
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [rememberMe, setRememberMe] = useState(false);
+  const { login } = useAuth();
 
-    const handleLogin = () => {
-        // For testing, allow any username/password combination
-        login(username);
-        //TODO
-        // In production, we want proper validation:
-        // if (username && password) {
-        //   login(username);
-        // } else {
-        //   Alert.alert("Error", "Please enter both username and password");
-        // }
-    };
+  const handleLogin = () => {
+    // For testing, allow any username/password combination
+    login(username);
+    //TODO
+    // In production, we want proper validation:
+    // if (username && password) {
+    //   login(username);
+    // } else {
+    //   alert("Please enter both username and password");
+    // }
+  };
 
-    return (
-        <View style={loginStyles.container}>
-            <View style={loginStyles.card}>
-                <Text style={loginStyles.title}>Welcome</Text>
-                <Text style={loginStyles.subtitle}>
-                    Please sign in to continue
-                </Text>
+  return (
+    <div className="login-container">
+      <Card className="login-card">
+        <Typography variant="h5" className="login-title">
+          Welcome
+        </Typography>
+        <Typography variant="body2" className="login-subtitle">
+          Please sign in to continue
+        </Typography>
 
-                <TextInput
-                    label="Username"
-                    value={username}
-                    mode="outlined"
-                    onChangeText={setUsername}
-                    style={loginStyles.input}
-                    autoCapitalize="none"
-                />
+        <TextField
+          label="Username"
+          value={username}
+          variant="outlined"
+          onChange={(e) => setUsername(e.target.value)}
+          className="login-input"
+          autoComplete="username"
+          fullWidth
+        />
 
-                <TextInput
-                    label="Password"
-                    value={password}
-                    mode="outlined"
-                    secureTextEntry
-                    onChangeText={setPassword}
-                    style={loginStyles.input}
-                />
+        <TextField
+          label="Password"
+          value={password}
+          variant="outlined"
+          type="password"
+          onChange={(e) => setPassword(e.target.value)}
+          className="login-input"
+          autoComplete="current-password"
+          fullWidth
+        />
 
-                <View style={loginStyles.row}>
-                    <View style={loginStyles.checkboxContainer}>
-                        <Checkbox
-                            status={rememberMe ? "checked" : "unchecked"}
-                            onPress={() => setRememberMe(!rememberMe)}
-                        />
-                        <Text style={loginStyles.remember}>Remember me</Text>
-                    </View>
+        <div className="login-row">
+          <FormControlLabel
+            control={
+              <Checkbox
+                checked={rememberMe}
+                onChange={(e) => setRememberMe(e.target.checked)}
+                color="primary"
+              />
+            }
+            label="Remember me"
+          />
 
-                    <TouchableOpacity>
-                        <Text style={loginStyles.link}>Forgot password?</Text>
-                    </TouchableOpacity>
-                </View>
+          <button className="login-text-button">
+            <span className="login-link">Forgot password?</span>
+          </button>
+        </div>
 
-                <Button
-                    mode="contained"
-                    onPress={handleLogin}
-                    style={loginStyles.button}
-                >
-                    Sign In
-                </Button>
+        <Button
+          variant="contained"
+          onClick={handleLogin}
+          className="login-button"
+          fullWidth
+        >
+          Sign In
+        </Button>
 
-                <View style={loginStyles.footer}>
-                    <Text>Don't have an account? </Text>
-                    <TouchableOpacity>
-                        <Text style={loginStyles.link}>Sign up</Text>
-                    </TouchableOpacity>
-                </View>
-            </View>
-        </View>
-    );
+        <div className="login-footer">
+          <Typography variant="body2" component="span">
+            Don't have an account?{" "}
+          </Typography>
+          <button className="login-text-button">
+            <span className="login-link">Sign up</span>
+          </button>
+        </div>
+      </Card>
+    </div>
+  );
 }
 
 console.log("Rendering LoginScreen");
