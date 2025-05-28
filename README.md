@@ -1,87 +1,54 @@
-# Smart Detection - Surface Defect Detection System
+# React + TypeScript + Vite
 
-## Features
+This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
-- **User Authentication**: Secure login with role-based access (Admin, Supervisor, Operator)
-- **Dashboard**: Visual overview of system status and performance metrics
-- **Process Management**: Start, monitor, and control defect detection processes
-- **Process History**: Review past detection runs with detailed information
-- **Part Training**: Manage and train detection for different part types
-- **Reports**: Generate and view daily performance reports
-- **User Management**: Add, edit, and manage system users (Admin only)
-- **Access Logs**: Monitor system access for security and audit purposes
+Currently, two official plugins are available:
 
-## Technology Stack
+- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
+- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
 
-- **Frontend**: React.js
-- **UI Library**: Material UI (@mui/material)
-- **Routing**: React Router DOM
-- **Styling**: CSS
-- **HTTP Requests**: Axios
-- **Date Handling**: date-fns
-- **Bundler**: Webpack
+## Expanding the ESLint configuration
 
-## Getting Started
+If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
 
-### Prerequisites
-
-- Node.js (v16+)
-- npm or yarn
-
-### Installation
-
-1. Clone the repository:
-
-   ```
-   git clone [repository-url]
-   cd [repository-directory]
-   ```
-
-2. Install dependencies:
-
-   ```
-   npm install
-   ```
-
-3. Start the development server:
-
-   ```
-   npm run web
-   ```
-
-4. Open your browser and navigate to:
-   ```
-   http://localhost:3002
-   ```
-
-## Project Structure
-
-```
-src/
-├── web-app/               # React web application
-│   ├── components/        # Reusable UI components
-│   ├── screens/           # Application screens/pages
-│   ├── App.js             # Main application component
-│   ├── index.js           # Entry point
-│   └── *.css              # CSS styling files
-├── [other directories]    # Additional project files
-public/                    # Static assets
-webpack.config.js          # Webpack configuration
-package.json               # Project dependencies and scripts
+```js
+export default tseslint.config({
+  extends: [
+    // Remove ...tseslint.configs.recommended and replace with this
+    ...tseslint.configs.recommendedTypeChecked,
+    // Alternatively, use this for stricter rules
+    ...tseslint.configs.strictTypeChecked,
+    // Optionally, add this for stylistic rules
+    ...tseslint.configs.stylisticTypeChecked,
+  ],
+  languageOptions: {
+    // other options...
+    parserOptions: {
+      project: ['./tsconfig.node.json', './tsconfig.app.json'],
+      tsconfigRootDir: import.meta.dirname,
+    },
+  },
+})
 ```
 
-## Development
+You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
 
-### Available Scripts
+```js
+// eslint.config.js
+import reactX from 'eslint-plugin-react-x'
+import reactDom from 'eslint-plugin-react-dom'
 
-- **npm run web**: Starts the development server
-- **npm run build**: Builds the app for production
-- **npm start**: Alias for npm run web
-
-### Login Credentials
-
-For development and testing, you can use any username. The system will assign a role based on the username:
-
-- If username contains "admin" → Admin role
-- If username contains "super" → Supervisor role
-- Otherwise → Operator role
+export default tseslint.config({
+  plugins: {
+    // Add the react-x and react-dom plugins
+    'react-x': reactX,
+    'react-dom': reactDom,
+  },
+  rules: {
+    // other rules...
+    // Enable its recommended typescript rules
+    ...reactX.configs['recommended-typescript'].rules,
+    ...reactDom.configs.recommended.rules,
+  },
+})
+```
