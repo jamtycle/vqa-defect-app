@@ -1,14 +1,15 @@
-import { useContext, useEffect, useState } from "react";
-import { AppContext } from "../contexts/AppProvider";
-import { IoIosAdd } from "react-icons/io";
 import moment from "moment";
-import TimeElapsed from "../components/TimeElapsed";
-import ProcessModal from "../modal/ProcessModal";
-import { executeGQL, type GQLEdge } from "../api/Graphql";
-import { TiMediaPause, TiMediaPlay, TiMediaStop } from "react-icons/ti";
 import { TbScan } from "react-icons/tb";
+import { IoIosAdd } from "react-icons/io";
+import ProcessModal from "../modal/ProcessModal";
+import TimeElapsed from "../components/TimeElapsed";
+import { AppContext } from "../contexts/AppProvider";
+import { createRef, useContext, useEffect, useState, type ChangeEvent } from "react";
+import { TiMediaPause, TiMediaPlay, TiMediaStop } from "react-icons/ti";
+import { executeGQL, type GQLEdge, type GraphQLValue } from "../api/Graphql";
 
 interface ProcessEntity {
+    id: string;
     nodeId: string;
     start_date: Date;
     name: string;
@@ -18,30 +19,44 @@ interface ProcessEntity {
     camera_id: string;
 }
 
+interface ImagesSummary {
+    "no-defective": number;
+    defective: number;
+}
+
 interface ProcessImage {
-    message: string;
-    file: string;
-    data: unknown;
-    image: string;
+    message?: string;
+    file?: string;
+    data?: unknown;
+    image?: string;
+    image_ref?: string;
+    label?: string;
+    confidence?: number;
+    model?: string;
 }
 
 export default function Process() {
+    const fileInput = createRef<HTMLInputElement>();
+
     const app = useContext(AppContext);
+
     const [selectedProcess, setSelectedProcess] = useState<ProcessEntity | null>(null);
     const [activeProcesses, setActiveProcesses] = useState<GQLEdge<ProcessEntity>[]>();
-    const [imagesProcessed, setImagesProcessed] = useState<ProcessImage[]>([]);
-    const [lastDefectiveCount, setLastDefectiveCount] = useState<number | null>(null);
+
+    const [processSummary, setProcessSummary] = useState<ImagesSummary>({ "no-defective": 0, defective: 0 });
+    const [processImages, setProcessImages] = useState<GQLEdge<ProcessImage>[]>([]);
 
     useEffect(() => {
         app.setTitle("Processes");
     }, [app]);
 
     useEffect(() => {
-        executeGQL<"processesCollection", ProcessEntity>({
+        executeGQL<"processesCollection", GraphQLValue<ProcessEntity>>({
             query: `query {
                         processesCollection {
                             edges {
                             node {
+                                id
                                 nodeId
                                 start_date
                                 name
@@ -53,8 +68,64 @@ export default function Process() {
                             }
                         }
                     }`,
-        }).then((x) => setActiveProcesses(x.edges));
+        }).then((x) => {
+            console.log(x);
+            setActiveProcesses(x.edges);
+        });
     }, []);
+
+    useEffect(() => {
+        if (!selectedProcess) return;
+
+        executeGQL<"brb_get_process_images", string>({
+            query: `query {
+                        brb_get_process_images(_process_id: ${selectedProcess.id})
+                    }`,
+        }).then((x) => setProcessSummary(x ? JSON.parse(x) : { "no-defective": 0, defective: 0 }));
+
+        executeGQL<"process_imagesCollection", GraphQLValue<ProcessImage>>({
+            query: `query {
+                        process_imagesCollection(filter: {
+                            process_id: {
+                            eq: ${selectedProcess.id}
+                            }
+                        }) {
+                            edges {
+                            node {
+                                img_ref
+                                label
+                                confidence
+                                model        
+                            }
+                            }
+                        }
+                    }`,
+        }).then((x) => setProcessImages(x.edges));
+    }, [selectedProcess]);
+
+    function handleNewProcess(): void {
+        const modal = document.getElementById("new_process") as HTMLDialogElement;
+        if (!modal) return;
+        modal.showModal();
+    }
+
+    function handleManualScan(): void {
+        if (!fileInput.current) return;
+        fileInput.current.click();
+    }
+
+    function handleManualScanInput(event: ChangeEvent<HTMLInputElement>): void {
+        const files = event.currentTarget.files;
+        if (!files || !files.item(0)) return;
+
+        const image = files.item(0);
+        // TODO: send image to server for scan.
+        console.log(image);
+    }
+
+    function handleGotoProcessHistory(): void {
+        throw new Error("Function needs to be implemented in the future.");
+    }
 
     return (
         <div className="absolute top-0 right-0 bottom-0 left-0 flex gap-3 p-3 select-none">
@@ -79,7 +150,7 @@ export default function Process() {
                             </li>
                         ))}
                     </ul>
-                    <div className="btn btn-primary btn-block mx-auto max-w-11/12">
+                    <div className="btn btn-primary btn-block mx-auto max-w-11/12" onClick={handleNewProcess}>
                         <IoIosAdd className="size-7 min-h-7 min-w-7" />
                         Add New Process
                     </div>
@@ -93,28 +164,40 @@ export default function Process() {
                                     <h6 className="text-2xl font-bold">{selectedProcess.name}</h6>
                                     <TimeElapsed startTime={moment(selectedProcess.start_date)} />
                                 </div>
-                                <div className="flex w-full justify-between">
-                                    <div></div>
-                                    <button className="btn btn-secondary btn-lg">
+                                <div className="flex w-full items-center justify-between">
+                                    <div className="grid w-lg max-w-40 grid-cols-[1fr_fit-content(100px)] gap-x-3 gap-y-2">
+                                        <p>Non Defective</p>
+                                        <p className="text-right">{processSummary["no-defective"]}</p>
+                                        <p>Defective</p>
+                                        <p className="text-right">{processSummary.defective}</p>
+                                    </div>
+                                    <input
+                                        type="file"
+                                        className="hidden"
+                                        ref={fileInput}
+                                        accept="image/png, image/jpeg"
+                                        onChange={handleManualScanInput}
+                                    />
+                                    <button className="btn btn-secondary btn-lg" onClick={handleManualScan}>
                                         <TbScan className="size-7" />
                                         Manual Scan
                                     </button>
                                 </div>
                             </div>
                             <div className="shadow-base-100 border-base-100 size-full rounded-2xl border-2 shadow-2xl">
-                                {!imagesProcessed.at(-1)?.message && (
+                                {!processImages.at(-1)?.node.message && (
                                     <div className="flex size-full flex-col items-center justify-center gap-5">
                                         <p className="w-full text-center text-lg font-bold uppercase">Waiting for new images</p>
                                         <span className="loading loading-ring w-64"></span>
                                     </div>
                                 )}
-                                {imagesProcessed.at(-1)?.message && (
+                                {processImages.at(-1)?.node.message && (
                                     <img
                                         className="rounded-2xl object-contain"
                                         src={
-                                            imagesProcessed.at(-1)?.message == "manual-scan"
-                                                ? `${import.meta.env.VITE_API_URL}:8001/media/${selectedProcess.nodeId}/${imagesProcessed.at(-1)?.file}?size=original`
-                                                : `data:image/png;base64,${imagesProcessed.at(-1)?.image}`
+                                            processImages.at(-1)?.node.message == "manual-scan"
+                                                ? `${import.meta.env.VITE_API_URL}:8001/media/${selectedProcess.nodeId}/${processImages.at(-1)?.node.file}?size=original`
+                                                : `data:image/png;base64,${processImages.at(-1)?.node.image}`
                                         }
                                     />
                                 )}
@@ -141,7 +224,9 @@ export default function Process() {
                                     </button>
                                 </div>
                                 <div>
-                                    <button className="btn btn-secondary btn-lg">Goto process history</button>
+                                    <button className="btn btn-secondary btn-lg" onClick={handleGotoProcessHistory}>
+                                        Goto process history
+                                    </button>
                                 </div>
                             </div>
                         </div>

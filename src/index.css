@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @plugin "daisyui" {
-    themes: sunset --default, sunset --prefersdark;
+    themes:
+        sunset --default,
+        sunset --prefersdark;
     root: ":root";
 }
 

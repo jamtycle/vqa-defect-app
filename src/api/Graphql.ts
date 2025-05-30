@@ -5,12 +5,12 @@ interface GraphQLQuery {
     extensions?: string;
 }
 
-interface GQLEdge<T = unknown> {
+interface GQLEdge<T = Record<string, unknown>> {
     node: T;
     cursor?: string;
 }
 
-interface GraphQLValue<T = unknown> {
+interface GraphQLValue<T = Record<string, unknown>> {
     edges: GQLEdge<T>[];
     records: GQLEdge<T>[];
     pageInfo: {
@@ -21,7 +21,7 @@ interface GraphQLValue<T = unknown> {
     };
 }
 
-const executeGQL = async <T extends string, U = unknown>(_gql: GraphQLQuery): Promise<GraphQLValue<U>> => {
+const executeGQL = async <T extends string, U = GraphQLValue<Record<string, unknown>>>(_gql: GraphQLQuery): Promise<U> => {
     const res = await fetch(`${import.meta.env.VITE_API_URL}:8001/graphql`, {
         method: "POST",
         headers: {
