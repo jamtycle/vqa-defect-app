@@ -196,7 +196,7 @@ export default function Process() {
                                         className="rounded-2xl object-contain"
                                         src={
                                             processImages.at(-1)?.node.message == "manual-scan"
-                                                ? `${import.meta.env.VITE_API_URL}:8001/media/${selectedProcess.nodeId}/${processImages.at(-1)?.node.file}?size=original`
+                                                ? `${import.meta.env.VITE_CLIENT_API_URL}/media/${selectedProcess.nodeId}/${processImages.at(-1)?.node.file}?size=original`
                                                 : `data:image/png;base64,${processImages.at(-1)?.node.image}`
                                         }
                                     />

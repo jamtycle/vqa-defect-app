@@ -22,7 +22,7 @@ interface GraphQLValue<T = Record<string, unknown>> {
 }
 
 const executeGQL = async <T extends string, U = GraphQLValue<Record<string, unknown>>>(_gql: GraphQLQuery): Promise<U> => {
-    const res = await fetch(`${import.meta.env.VITE_API_URL}:8001/graphql`, {
+    const res = await fetch(`${import.meta.env.VITE_CLIENT_API_URL}/graphql`, {
         method: "POST",
         headers: {
             "content-type": "application/json",

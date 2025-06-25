@@ -1,5 +1,5 @@
 const manualScan = async (_process_id: string, _body: FormData) => {
-    const res = await fetch(`${import.meta.env.VITE_API_URL}:8001/process/detect/${_process_id}`, {
+    const res = await fetch(`${import.meta.env.VITE_CLIENT_API_URL}/process/detect/${_process_id}`, {
         method: "POST",
         headers: { accept: "application/json" },
         body: _body,

@@ -1,5 +1,5 @@
 const uploadTrainingImages = async (_body: FormData) => {
-    const res = await fetch(`${import.meta.env.VITE_API_URL}/train/upload`, {
+    const res = await fetch(`${import.meta.env.VITE_TRAINING_API_URL}/train/upload`, {
         method: "POST",
         headers: { accept: "application/json" },
         body: _body,
@@ -10,7 +10,7 @@ const uploadTrainingImages = async (_body: FormData) => {
 };
 
 const startTraining = async (_part_id: string) => {
-    const res = await fetch(`${import.meta.env.VITE_API_URL}/train/perform?part_id=${_part_id}`, {
+    const res = await fetch(`${import.meta.env.VITE_TRAINING_API_URL}/train/perform?part_id=${_part_id}`, {
         method: "POST",
         headers: { accept: "application/json" },
     });
