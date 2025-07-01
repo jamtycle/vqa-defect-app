@@ -1,0 +1,35 @@
+.app-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+}
+
+.main-container {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+}
+
+.content-area {
+  flex: 1;
+  overflow: auto;
+  transition: margin-left 0.3s ease;
+  height: 100%;
+}
+
+/* Desktop styles */
+@media (min-width: 769px) {
+  .content-area.sidebar-open {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 768px) {
+  .content-area {
+    width: 100%;
+    margin-left: 0 !important;
+  }
+}

@@ -1,0 +1,118 @@
+.reports-screen {
+  padding: 24px;
+  min-height: 100vh;
+  background-color: #f5f5f5;
+}
+
+.page-title {
+  color: #333;
+  margin-bottom: 24px !important;
+  font-weight: 600 !important;
+}
+
+.config-section {
+  padding: 20px;
+  margin-bottom: 24px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(44, 62, 80, 0.08);
+}
+
+.actions-section {
+  margin-bottom: 24px;
+}
+
+.summary-section {
+  margin-bottom: 24px;
+}
+
+.summary-card {
+  flex: 1;
+  min-width: 200px;
+  text-align: center;
+}
+
+.table-container {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.select-field {
+  min-width: 200px;
+}
+
+.config-date-field {
+  min-width: 240px;
+  background: #fafaff;
+  border-radius: 6px;
+}
+
+.config-select-field {
+  min-width: 320px;
+  background: #fafaff;
+  border-radius: 6px;
+}
+
+.config-select-field .MuiInputBase-root {
+  background: #fafaff;
+  border-radius: 6px;
+}
+
+.config-select-field .MuiInputLabel-root {
+  background: #fff;
+  padding-right: 8px;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .reports-screen {
+    padding: 16px;
+  }
+
+  .config-section {
+    padding: 16px;
+  }
+
+  .summary-card {
+    min-width: 150px;
+  }
+
+  .select-field {
+    min-width: 150px;
+  }
+
+  .config-date-field {
+    min-width: 150px;
+  }
+
+  .config-select-field {
+    min-width: 180px;
+  }
+}
+
+@media (max-width: 480px) {
+  .reports-screen {
+    padding: 12px;
+  }
+
+  .page-title {
+    font-size: 1.5rem !important;
+    margin-bottom: 16px !important;
+  }
+
+  .config-section {
+    padding: 12px;
+  }
+
+  .summary-card {
+    min-width: 120px;
+  }
+
+  .config-date-field {
+    min-width: 120px;
+  }
+
+  .config-select-field {
+    min-width: 150px;
+  }
+}
