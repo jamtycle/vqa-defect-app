@@ -247,9 +247,7 @@ export default function PartTrainingScreen() {
         </Tooltip>
       </div>
 
-      {/* Right Panel - Selected Part Details */}
       <div className="rightPanel">
-        {/* Persistent process status bar */}
         <Box
           className="training-status-bar"
           sx={{
@@ -301,14 +299,12 @@ export default function PartTrainingScreen() {
           </span>
         </Box>
 
-        {/* Training Images Section */}
         <div className="imageSection">
           <h2 className="title">Training Images</h2>
 
           {selectedPart ? (
             <div className="partDetails">
               <h3>Selected Part: {selectedPart.part_name}</h3>
-              {/* Image display would go here */}
             </div>
           ) : (
             <p className="noSelection">
@@ -316,7 +312,6 @@ export default function PartTrainingScreen() {
             </p>
           )}
 
-          {/* Add training images button - always visible */}
           <Tooltip title="Add training images to the selected part">
             <Button
               variant="contained"
@@ -379,7 +374,7 @@ export default function PartTrainingScreen() {
                   Train {selectedModelType} Model
                 </Button>
 
-                {/* Temporary test button - always enabled */}
+                {/* Temporary test button*/}
                 <Button
                   variant="outlined"
                   color="secondary"
