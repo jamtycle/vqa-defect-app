@@ -1,5 +1,6 @@
 import React from "react";
 import { AuthProvider } from "./context/AuthContext";
+import { TrainingStatusProvider } from "./context/TrainingStatusContext";
 import AppRouter from "./navigation/AppRouter";
 import { ThemeProvider, createTheme } from "@mui/material/styles";
 import CssBaseline from "@mui/material/CssBaseline";
@@ -25,7 +26,9 @@ export default function WebApp() {
       <CssBaseline />
       <div className="web-app-container">
         <AuthProvider>
-          <AppRouter />
+          <TrainingStatusProvider>
+            <AppRouter />
+          </TrainingStatusProvider>
         </AuthProvider>
       </div>
     </ThemeProvider>

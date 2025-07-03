@@ -3,9 +3,9 @@ import type { DailyReport } from "../types/index";
 import type { User } from "../types/index";
 
 // Check if we should use real API or mock data
-const isDevelopment = process.env.NODE_ENV !== "production";
-const useApiEndpoint = process.env.REACT_APP_USE_API === "true";
-const useMockData = isDevelopment && !useApiEndpoint;
+const isDevelopment = (import.meta as any).env?.MODE !== "production";
+const useApiEndpoint = (import.meta as any).env?.VITE_USE_API === "true";
+const useMockData = false; // Disable mock data to use real backend
 
 // Mock data for development
 const mockUsers: User[] = [
@@ -69,7 +69,8 @@ const createMockPromise = <T>(data: T, delay = 300) =>
 const api = useMockData
   ? null
   : axios.create({
-      baseURL: process.env.REACT_APP_API_URL || "http://localhost:3000/api",
+      baseURL:
+        (import.meta as any).env?.VITE_API_URL || "http://localhost:3000/api",
       headers: {
         "Content-Type": "application/json",
       },
@@ -222,6 +223,74 @@ export const authApi = {
   },
 };
 
+// Training API
+export const trainingApi = {
+  startTraining: async (partId: string, modelType: "SIAMESE" | "RESNET") => {
+    if (useMockData) {
+      console.log(`Mock: Starting ${modelType} training for part ${partId}`);
+      return createMockPromise({
+        uuid: `mock-uuid-${Date.now()}`,
+        state: "preparing",
+        progress: 0,
+      });
+    }
+
+    const baseUrl = "http://localhost:8000";
+    const response = await fetch(
+      `${baseUrl}/train/perform?part_id=${partId}&model_type=${modelType}`,
+      { method: "POST" }
+    );
+
+    if (!response.ok) {
+      throw new Error(`Training start failed: ${response.statusText}`);
+    }
+
+    const data = await response.json();
+    return { data: data.data };
+  },
+
+  checkTrainingStatus: async (
+    uuid: string,
+    modelType: "SIAMESE" | "RESNET"
+  ) => {
+    if (useMockData) {
+      // Mock progressive training status
+      const mockProgress = Math.min(100, (Date.now() % 60000) / 600); // 0-100 over 60 seconds
+      console.log(
+        `Mock: Checking ${modelType} training status for ${uuid}, progress: ${mockProgress}%`
+      );
+
+      if (mockProgress >= 99) {
+        // Simulate training completion by throwing 404
+        const error = new Error("Training completed");
+        (error as any).response = { status: 404 };
+        throw error;
+      }
+
+      return createMockPromise({
+        state: mockProgress < 50 ? "training" : "finalizing",
+        progress: mockProgress,
+      });
+    }
+
+    const baseUrl = "http://localhost:8000";
+    const response = await fetch(`${baseUrl}/train/status?train_uuid=${uuid}`);
+
+    if (response.status === 404) {
+      const error = new Error("Training completed or not found");
+      (error as any).response = { status: 404 };
+      throw error;
+    }
+
+    if (!response.ok) {
+      throw new Error(`Status check failed: ${response.statusText}`);
+    }
+
+    const data = await response.json();
+    return { data: data.data };
+  },
+};
+
 if (api) {
   api.interceptors.response.use(
     (response) => response,
@@ -237,6 +306,6 @@ if (api) {
 
 if (useMockData) {
   console.warn(
-    "API Service: Using mock data - set REACT_APP_USE_API=true to use real API"
+    "API Service: Using mock data - set VITE_USE_API=true to use real API"
   );
 }
