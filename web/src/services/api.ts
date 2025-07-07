@@ -235,7 +235,9 @@ export const trainingApi = {
       });
     }
 
-    const baseUrl = "http://localhost:8000";
+    const baseUrl =
+      (import.meta as any).env?.VITE_TRAINING_API_URL ||
+      "http://localhost:8000";
     const response = await fetch(
       `${baseUrl}/train/perform?part_id=${partId}&model_type=${modelType}`,
       { method: "POST" }
@@ -273,7 +275,9 @@ export const trainingApi = {
       });
     }
 
-    const baseUrl = "http://localhost:8000";
+    const baseUrl =
+      (import.meta as any).env?.VITE_TRAINING_API_URL ||
+      "http://localhost:8000";
     const response = await fetch(`${baseUrl}/train/status?train_uuid=${uuid}`);
 
     if (response.status === 404) {

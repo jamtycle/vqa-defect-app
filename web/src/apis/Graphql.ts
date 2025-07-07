@@ -37,13 +37,13 @@ const executeGQL = async <T extends string>(
   _gql: GraphQLQuery
 ): Promise<GraphQLValue> => {
   // Check if we're in development mode and no backend is available
-  const isDevelopment = process.env.NODE_ENV !== "production";
-  const useApiEndpoint = process.env.REACT_APP_USE_API === "true";
+  const isDevelopment = (import.meta as any).env?.MODE !== "production";
+  const useApiEndpoint = (import.meta as any).env?.VITE_USE_API === "true";
 
   if (isDevelopment && !useApiEndpoint) {
     // Return mock data for development
     console.warn(
-      "Using mock GraphQL data - set REACT_APP_USE_API=true to use real API"
+      "Using mock GraphQL data - set VITE_USE_API=true to use real API"
     );
     return new Promise((resolve) => {
       setTimeout(() => resolve(createMockResponse()), 100);
@@ -53,7 +53,8 @@ const executeGQL = async <T extends string>(
   // Real API call (only when explicitly enabled or in production)
   try {
     const url =
-      process.env.REACT_APP_GRAPHQL_URL || `http://localhost:8000/graphql`;
+      (import.meta as any).env?.VITE_GRAPHQL_URL ||
+      `http://localhost:8000/graphql`;
     const res = await fetch(url, {
       method: "POST",
       headers: {
