@@ -17,6 +17,7 @@ import {
 import "./WebHeader.css";
 import { useTrainingStatus } from "../context/TrainingStatusContext";
 import { useAuth } from "../context/AuthContext";
+import CloseIcon from "@mui/icons-material/Close";
 
 interface WebHeaderProps {
   onMenuToggle: () => void;
@@ -27,7 +28,7 @@ const WebHeader: React.FC<WebHeaderProps> = ({ onMenuToggle }) => {
   const navigate = useNavigate();
   const isMobile = useMediaQuery("(max-width:768px)");
   const [scrolled, setScrolled] = useState(false);
-  const { status, message } = useTrainingStatus();
+  const { status, message, resetTraining } = useTrainingStatus();
   const { user, logout } = useAuth();
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
 
@@ -82,15 +83,33 @@ const WebHeader: React.FC<WebHeaderProps> = ({ onMenuToggle }) => {
           fontSize: 15,
           display: "flex",
           alignItems: "center",
+          justifyContent: "space-between",
         }}
       >
-        {status === "in-progress" && (
-          <LinearProgress
-            color="inherit"
-            sx={{ flex: 1, mr: 2, background: "rgba(255,255,255,0.3)" }}
-          />
-        )}
-        <span>{text}</span>
+        <Box sx={{ display: "flex", alignItems: "center", flex: 1 }}>
+          {status === "in-progress" && (
+            <LinearProgress
+              color="inherit"
+              sx={{ flex: 1, mr: 2, background: "rgba(255,255,255,0.3)" }}
+            />
+          )}
+          <span>{text}</span>
+        </Box>
+        <Tooltip title="Close notification">
+          <IconButton
+            size="small"
+            onClick={resetTraining}
+            sx={{
+              color: "#fff",
+              ml: 1,
+              "&:hover": {
+                backgroundColor: "rgba(255,255,255,0.1)",
+              },
+            }}
+          >
+            <CloseIcon fontSize="small" />
+          </IconButton>
+        </Tooltip>
       </Box>
     );
   };

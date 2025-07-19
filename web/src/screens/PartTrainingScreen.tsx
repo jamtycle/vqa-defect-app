@@ -51,10 +51,50 @@ export default function PartTrainingScreen() {
     resetTraining,
   } = useTrainingStatus();
 
-  function handleCreatePart() {
-    // Implementation would go here
-    setShowSelectionModal(false);
-  }
+  const handleCreatePart = async () => {
+    if (!newPartName.trim()) {
+      setNotificationMessage("Please enter a part name");
+      setShowNotification(true);
+      return;
+    }
+
+    try {
+      const query = `mutation {
+        insertIntopartsCollection(objects: [{
+          part_name: "${newPartName.trim()}",
+          active: ${isActive}
+        }]) {
+          records {
+            nodeId
+            part_name
+            active
+          }
+        }
+      }`;
+
+      const response = await executeGQL<"insertIntopartsCollection">({ query });
+
+      if (response.records && response.records.length > 0) {
+        const newPart = response.records[0] as unknown as Part;
+        // Add the new part to the list
+        setPartList((prev) => [...prev, { node: newPart }]);
+
+        // Reset form and close modal
+        setNewPartName("");
+        setIsActive(true);
+        setShowSelectionModal(false);
+
+        setNotificationMessage("Part created successfully!");
+        setShowNotification(true);
+      } else {
+        throw new Error("Failed to create part");
+      }
+    } catch (error) {
+      console.error("Error creating part:", error);
+      setNotificationMessage("Failed to create part. Please try again.");
+      setShowNotification(true);
+    }
+  };
 
   const handleProcessSelect = (part: Part) => {
     setSelectedPart(part);
@@ -178,7 +218,6 @@ export default function PartTrainingScreen() {
                     }`,
     })
       .then((x) => {
-        console.log("Parts loaded:", x.edges);
         setPartList(x.edges);
       })
       .catch((error) => {
@@ -321,11 +360,28 @@ export default function PartTrainingScreen() {
                   setShowNotification(true);
                   return;
                 }
-                setStatus("in-progress", "Part training in progress...");
-                setTimeout(
-                  () => setStatus("completed", "Part training completed!"),
-                  3000
-                );
+                setStatus("in-progress", "Uploading training images...");
+                setProgress(0);
+
+                // Simulate image upload progress
+                let currentProgress = 0;
+                const interval = setInterval(() => {
+                  currentProgress += 25;
+                  setProgress(currentProgress);
+
+                  if (currentProgress >= 100) {
+                    clearInterval(interval);
+                    setStatus(
+                      "completed",
+                      "Training images uploaded successfully!"
+                    );
+                    setNotificationMessage(
+                      "Training images uploaded successfully!"
+                    );
+                    setShowNotification(true);
+                  }
+                }, 800);
+
                 handleAddTrainingImages();
               }}
               className="addButton"
@@ -372,42 +428,6 @@ export default function PartTrainingScreen() {
                   size="large"
                 >
                   Train {selectedModelType} Model
-                </Button>
-
-                {/* Temporary test button*/}
-                <Button
-                  variant="outlined"
-                  color="secondary"
-                  onClick={() => {
-                    console.log("Test training button clicked!");
-                    setModelType(selectedModelType);
-                    setStatus("in-progress", "Testing training progress...");
-                    setProgress(0);
-
-                    // Simulate training progress
-                    let currentProgress = 0;
-                    const interval = setInterval(() => {
-                      currentProgress += 10;
-                      setProgress(currentProgress);
-                      setStatus(
-                        "in-progress",
-                        `Testing ${selectedModelType} model... ${currentProgress}%`
-                      );
-
-                      if (currentProgress >= 100) {
-                        clearInterval(interval);
-                        setStatus("completed", "Test training completed!");
-                        setNotificationMessage(
-                          "Test training completed successfully!"
-                        );
-                        setShowNotification(true);
-                      }
-                    }, 500);
-                  }}
-                  size="large"
-                  sx={{ ml: 2 }}
-                >
-                  Test Training (Mock)
                 </Button>
               </>
             )}

@@ -10,6 +10,7 @@ import {
   FormControlLabel,
   Card,
   Typography,
+  Tooltip,
 } from "@mui/material";
 
 export default function LoginScreen() {
@@ -21,7 +22,7 @@ export default function LoginScreen() {
   const handleLogin = () => {
     // For testing, allow any username/password combination
     login(username);
-    //TODO
+    //TODO (Bruno)
   };
 
   return (
@@ -56,20 +57,24 @@ export default function LoginScreen() {
         />
 
         <div className="login-row">
-          <FormControlLabel
-            control={
-              <Checkbox
-                checked={rememberMe}
-                onChange={(e) => setRememberMe(e.target.checked)}
-                color="primary"
-              />
-            }
-            label="Remember me"
-          />
+          <Tooltip title="Working on progress">
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={rememberMe}
+                  onChange={(e) => setRememberMe(e.target.checked)}
+                  color="primary"
+                />
+              }
+              label="Remember me"
+            />
+          </Tooltip>
 
-          <button className="login-text-button">
-            <span className="login-link">Forgot password?</span>
-          </button>
+          <Tooltip title="Working on progress">
+            <button className="login-text-button">
+              <span className="login-link">Forgot password?</span>
+            </button>
+          </Tooltip>
         </div>
 
         <Button
@@ -85,13 +90,13 @@ export default function LoginScreen() {
           <Typography variant="body2" component="span">
             Don't have an account?{" "}
           </Typography>
-          <button className="login-text-button">
-            <span className="login-link">Sign up</span>
-          </button>
+          <Tooltip title="Working on progress">
+            <button className="login-text-button">
+              <span className="login-link">Sign up</span>
+            </button>
+          </Tooltip>
         </div>
       </Card>
     </div>
   );
 }
-
-console.log("Rendering LoginScreen");

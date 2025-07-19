@@ -57,16 +57,64 @@ const ReportsScreen = () => {
     efficiency: "96.5%",
   };
 
+  const generateCSV = (data: any[]): string => {
+    if (data.length === 0) return "";
+
+    const headers = Object.keys(data[0]).join(",");
+    const rows = data.map((item) =>
+      Object.values(item)
+        .map((value) => (typeof value === "string" ? `"${value}"` : value))
+        .join(",")
+    );
+
+    return [headers, ...rows].join("\n");
+  };
+
+  const downloadCSV = (csvContent: string, filename: string) => {
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const link = document.createElement("a");
+    const url = URL.createObjectURL(blob);
+    link.setAttribute("href", url);
+    link.setAttribute("download", filename);
+    link.style.visibility = "hidden";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
   const handleGenerateReport = () => {
+    // This could trigger backend report generation
+    // For now, I 'll just show a notification that the report is being generated
     console.log("Generating report...");
+    // TODO: Implement actual report generation via API (not sure how to do this-ask Bruno)
   };
 
   const handleExportReport = () => {
-    console.log("Exporting report...");
+    try {
+      const csvContent = generateCSV(reportData);
+      const today = new Date().toISOString().split("T")[0];
+      downloadCSV(csvContent, `report_${reportType || "general"}_${today}.csv`);
+    } catch (error) {
+      console.error("Error exporting CSV:", error);
+    }
   };
 
   const handleDownloadPDF = () => {
+    // This would require a PDF generation library like jsPDF
     console.log("Downloading PDF...");
+    // TODO: Implement PDF generation
+    // For now, I 'll just download the data as CSV with PDF naming (ask Bruno)
+    try {
+      const csvContent = generateCSV(reportData);
+      const today = new Date().toISOString().split("T")[0];
+      downloadCSV(
+        csvContent,
+        `report_${reportType || "general"}_${today}.pdf.csv`
+      );
+    } catch (error) {
+      console.error("Error downloading PDF:", error);
+    }
   };
 
   return (
@@ -120,7 +168,7 @@ const ReportsScreen = () => {
               Generate Report
             </Button>
           </Tooltip>
-          <Tooltip title="Export the report as CSV">
+          <Tooltip title="Working on progress">
             <Button
               variant="outlined"
               color="secondary"
@@ -129,7 +177,7 @@ const ReportsScreen = () => {
               Export CSV
             </Button>
           </Tooltip>
-          <Tooltip title="Download the report as PDF">
+          <Tooltip title="Working on progress">
             <Button variant="outlined" color="info" onClick={handleDownloadPDF}>
               Download PDF
             </Button>

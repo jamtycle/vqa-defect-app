@@ -38,7 +38,6 @@ interface ProcessImage {
 }
 
 export default function ProcessScreen({ route }: ProcessScreenProps) {
-  // Use React Router location instead of route.params
   const location = useLocation();
   const params = location.state as {
     isNewProcess?: boolean;
@@ -70,7 +69,6 @@ export default function ProcessScreen({ route }: ProcessScreenProps) {
     ws.current = new WebSocket("http://localhost:8000/live");
 
     ws.current.onopen = () => {
-      console.log("websocket opened success!");
       if (!selectedProcess) return;
       ws.current?.send(JSON.stringify(selectedProcess));
     };
@@ -142,6 +140,7 @@ export default function ProcessScreen({ route }: ProcessScreenProps) {
                                 images_processed
                                 part_id
                                 camera_id
+                                status
                             }
                             cursor
                             }
@@ -163,15 +162,10 @@ export default function ProcessScreen({ route }: ProcessScreenProps) {
 
   useEffect(() => {
     if (!selectedProcess) return;
-    console.log(ws.current);
     if (!ws || !ws.current?.OPEN) return;
 
     ws.current?.send(JSON.stringify(selectedProcess));
   }, [selectedProcess]);
-
-  useEffect(() => {
-    console.log(camera, part);
-  }, [camera, part]);
 
   const handleStartProcess = () => {
     if (!camera || !part) return;
@@ -184,6 +178,7 @@ export default function ProcessScreen({ route }: ProcessScreenProps) {
                         part_id: "${part}",
                         camera_id: "${camera}",
                         has_process_finished: false,
+                        status: "Running"
                     }
                 ]) { affectedCount }
             }`;
@@ -191,7 +186,6 @@ export default function ProcessScreen({ route }: ProcessScreenProps) {
     executeGQL<"insertIntoprocessesCollection">({ query }).then((x) => {
       if (!x.records || x.records.length <= 0) return;
       const info = x.records?.at(0);
-      console.error(info);
       if (!info) return;
       setActiveProcesses((prev) => [...prev, info]);
     });
@@ -215,9 +209,40 @@ export default function ProcessScreen({ route }: ProcessScreenProps) {
   const handleStopProgram = (processId: string) => {
     setActiveProcesses((prev) =>
       prev?.map((p) =>
-        p.node.nodeId === processId ? { ...p, status: "Stopped" as const } : p
+        p.node.nodeId === processId
+          ? { ...p, node: { ...p.node, status: "Stopped" as const } }
+          : p
       )
     );
+    if (selectedProcess?.nodeId === processId) {
+      setSelectedProcess({ ...selectedProcess, status: "Stopped" });
+    }
+  };
+
+  const handlePauseProcess = (processId: string) => {
+    setActiveProcesses((prev) =>
+      prev?.map((p) =>
+        p.node.nodeId === processId
+          ? { ...p, node: { ...p.node, status: "Paused" as const } }
+          : p
+      )
+    );
+    if (selectedProcess?.nodeId === processId) {
+      setSelectedProcess({ ...selectedProcess, status: "Paused" });
+    }
+  };
+
+  const handleResumeProcess = (processId: string) => {
+    setActiveProcesses((prev) =>
+      prev?.map((p) =>
+        p.node.nodeId === processId
+          ? { ...p, node: { ...p.node, status: "Running" as const } }
+          : p
+      )
+    );
+    if (selectedProcess?.nodeId === processId) {
+      setSelectedProcess({ ...selectedProcess, status: "Running" });
+    }
   };
 
   const notifyDefect = async () => {
@@ -229,7 +254,7 @@ export default function ProcessScreen({ route }: ProcessScreenProps) {
       });
     }
 
-    // Play sound
+    // Play sound??
     try {
       if (soundRef.current) {
         soundRef.current.currentTime = 0;
@@ -331,13 +356,22 @@ export default function ProcessScreen({ route }: ProcessScreenProps) {
             <div className="process-controlButtons">
               <Tooltip
                 title={
-                  selectedProcess.status === "Running"
+                  (selectedProcess.status || "Running") === "Running"
                     ? "Pause this process"
                     : "Resume this process"
                 }
               >
-                <Button variant="contained" className="process-controlButton">
-                  {selectedProcess.status === "Running"
+                <Button
+                  variant="contained"
+                  className="process-controlButton"
+                  onClick={() =>
+                    (selectedProcess.status || "Running") === "Running"
+                      ? handlePauseProcess(selectedProcess.nodeId)
+                      : handleResumeProcess(selectedProcess.nodeId)
+                  }
+                  disabled={selectedProcess.status === "Stopped"}
+                >
+                  {(selectedProcess.status || "Running") === "Running"
                     ? "⏸️ Pause"
                     : "▶️ Resume"}
                 </Button>

@@ -14,6 +14,7 @@ import {
   Stack,
   Chip,
   IconButton,
+  Tooltip,
 } from "@mui/material";
 import { Visibility, GetApp } from "@mui/icons-material";
 import "./HistoryScreen.css";
@@ -76,18 +77,86 @@ const HistoryScreen = () => {
   };
 
   const handleViewDetails = (processId: string) => {
-    console.log("Viewing details for:", processId);
+    // TODO: Implement detailed view modal or navigation (Bruno)
+  };
+
+  const generateCSV = (data: any[]): string => {
+    if (data.length === 0) return "";
+
+    const headers = Object.keys(data[0]).join(",");
+    const rows = data.map((item) =>
+      Object.values(item)
+        .map((value) => (typeof value === "string" ? `"${value}"` : value))
+        .join(",")
+    );
+
+    return [headers, ...rows].join("\n");
+  };
+
+  const downloadCSV = (csvContent: string, filename: string) => {
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const link = document.createElement("a");
+    const url = URL.createObjectURL(blob);
+    link.setAttribute("href", url);
+    link.setAttribute("download", filename);
+    link.style.visibility = "hidden";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   };
 
   const handleDownload = (processId: string) => {
-    console.log("Downloading report for:", processId);
+    try {
+      // Find the specific process
+      const processData = historyData.find(
+        (item) => item.processId === processId
+      );
+
+      if (processData) {
+        // Create a detailed report for this specific process
+        const reportData = [
+          {
+            ProcessID: processData.processId,
+            Part: processData.part,
+            Camera: processData.camera,
+            Timestamp: processData.timestamp,
+            Result: processData.result,
+            Confidence: processData.confidence,
+            DefectsFound: processData.defectsFound,
+            GeneratedAt: new Date().toISOString(),
+          },
+        ];
+
+        const csvContent = generateCSV(reportData);
+        downloadCSV(csvContent, `process_report_${processId}.csv`);
+      } else {
+        console.error("Process not found:", processId);
+      }
+    } catch (error) {
+      console.error("Error downloading report:", error);
+    }
   };
 
-  const filteredData = historyData.filter(
-    (item) =>
+  const filteredData = historyData.filter((item) => {
+    // Text search filter
+    const matchesSearch =
+      searchTerm === "" ||
       item.processId.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      item.part.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+      item.part.toLowerCase().includes(searchTerm.toLowerCase());
+
+    // Date filter
+    const matchesDate =
+      dateFilter === "" ||
+      (() => {
+        // Parse the timestamp to get the date part
+        const itemDate = item.timestamp.split(" ")[0];
+        const filterDate = dateFilter; // Date filter is in YYYY-MM-DD format
+        return itemDate === filterDate;
+      })();
+
+    return matchesSearch && matchesDate;
+  });
 
   return (
     <Box className="history-screen">
@@ -145,20 +214,22 @@ const HistoryScreen = () => {
                 <TableCell>{item.defectsFound}</TableCell>
                 <TableCell>
                   <Stack direction="row" spacing={1}>
-                    <IconButton
-                      size="small"
-                      onClick={() => handleViewDetails(item.processId)}
-                      title="View Details"
-                    >
-                      <Visibility />
-                    </IconButton>
-                    <IconButton
-                      size="small"
-                      onClick={() => handleDownload(item.processId)}
-                      title="Download Report"
-                    >
-                      <GetApp />
-                    </IconButton>
+                    <Tooltip title="Working on progress">
+                      <IconButton
+                        size="small"
+                        onClick={() => handleViewDetails(item.processId)}
+                      >
+                        <Visibility />
+                      </IconButton>
+                    </Tooltip>
+                    <Tooltip title="Working on progress">
+                      <IconButton
+                        size="small"
+                        onClick={() => handleDownload(item.processId)}
+                      >
+                        <GetApp />
+                      </IconButton>
+                    </Tooltip>
                   </Stack>
                 </TableCell>
               </TableRow>

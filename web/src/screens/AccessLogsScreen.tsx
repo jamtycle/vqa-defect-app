@@ -65,12 +65,92 @@ const AccessLogsScreen = () => {
   const [endDate, setEndDate] = useState("");
   const [username, setUsername] = useState("");
   const [action, setAction] = useState("");
+  const [filteredLogs, setFilteredLogs] = useState(sampleLogs);
 
   const handleClear = () => {
     setStartDate("");
     setEndDate("");
     setUsername("");
     setAction("");
+    setFilteredLogs(sampleLogs); // Reset to show all logs
+  };
+
+  const handleApplyFilters = () => {
+    let filtered = [...sampleLogs];
+
+    // Filter by username
+    if (username.trim()) {
+      filtered = filtered.filter((log) =>
+        log.username.toLowerCase().includes(username.toLowerCase())
+      );
+    }
+
+    // Filter by action
+    if (action.trim()) {
+      filtered = filtered.filter((log) =>
+        log.action.toLowerCase().includes(action.toLowerCase())
+      );
+    }
+
+    // Filter by date range
+    if (startDate || endDate) {
+      filtered = filtered.filter((log) => {
+        const logDate = new Date(log.timestamp);
+        let passesFilter = true;
+
+        if (startDate) {
+          const start = new Date(startDate);
+          passesFilter = passesFilter && logDate >= start;
+        }
+
+        if (endDate) {
+          const end = new Date(endDate);
+          end.setHours(23, 59, 59, 999); // Include the entire end date
+          passesFilter = passesFilter && logDate <= end;
+        }
+
+        return passesFilter;
+      });
+    }
+
+    setFilteredLogs(filtered);
+  };
+
+  const generateCSV = (data: any[]): string => {
+    if (data.length === 0) return "";
+
+    const headers = Object.keys(data[0]).join(",");
+    const rows = data.map((item) =>
+      Object.values(item)
+        .map((value) => (typeof value === "string" ? `"${value}"` : value))
+        .join(",")
+    );
+
+    return [headers, ...rows].join("\n");
+  };
+
+  const downloadCSV = (csvContent: string, filename: string) => {
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const link = document.createElement("a");
+    const url = URL.createObjectURL(blob);
+    link.setAttribute("href", url);
+    link.setAttribute("download", filename);
+    link.style.visibility = "hidden";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
+  const handleExportLogs = () => {
+    try {
+      // Use the currently filtered logs for export
+      const csvContent = generateCSV(filteredLogs);
+      const today = new Date().toISOString().split("T")[0];
+      downloadCSV(csvContent, `access_logs_${today}.csv`);
+    } catch (error) {
+      console.error("Error exporting access logs:", error);
+    }
   };
 
   return (
@@ -79,9 +159,17 @@ const AccessLogsScreen = () => {
         <Typography variant="h4" className="accesslog-title">
           Access Log
         </Typography>
-        <a className="accesslog-export-link" href="#">
-          Export Logs
-        </a>
+        <Tooltip title="Working on progress">
+          <Button
+            variant="outlined"
+            color="primary"
+            onClick={handleExportLogs}
+            className="accesslog-export-link"
+            startIcon={<span className="material-icons">file_download</span>}
+          >
+            Export Logs
+          </Button>
+        </Tooltip>
       </div>
       <Paper className="accesslog-card">
         <div className="accesslog-filter-header">
@@ -147,6 +235,7 @@ const AccessLogsScreen = () => {
               <Button
                 className="accesslog-btn accesslog-btn-purple"
                 variant="contained"
+                onClick={handleApplyFilters}
               >
                 Apply Filters
               </Button>
@@ -166,7 +255,7 @@ const AccessLogsScreen = () => {
               </TableRow>
             </TableHead>
             <TableBody>
-              {sampleLogs.map((log, idx) => (
+              {filteredLogs.map((log, idx) => (
                 <TableRow key={idx}>
                   <TableCell>{log.timestamp}</TableCell>
                   <TableCell>{log.username}</TableCell>
