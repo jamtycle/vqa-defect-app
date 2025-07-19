@@ -30,6 +30,12 @@ const tutorialSlides = [
     description:
       "Track all your past processes, filter by date or ID, and review results and details for every part and camera.",
   },
+  {
+    image: "/assets/tutorial4.jpg",
+    title: "Interactive Features",
+    description:
+      "Hover over buttons throughout the application to see helpful tooltips. Some features are currently in development and will show 'Working on progress' when you hover over them.",
+  },
 ];
 
 interface TutorialModalProps {
