@@ -146,7 +146,22 @@ export default function ProcessScreen({ route }: ProcessScreenProps) {
                             }
                         }
                     }`,
-    }).then((x) => setActiveProcesses(x.edges));
+    }).then((x) => {
+      // Add a mock active process for demonstration
+      const mockProcess = {
+        node: {
+          nodeId: "demo-process-1",
+          start_date: new Date(Date.now() - 67333000), // Started ~18.7 hours ago
+          name: "Process 2",
+          images_processed: 0,
+          part_id: "demo-part",
+          camera_id: "demo-camera",
+          status: "Running" as const,
+        },
+      };
+
+      setActiveProcesses([mockProcess, ...x.edges]);
+    });
 
     return () => {
       if (soundRef.current) {

@@ -218,12 +218,28 @@ export default function PartTrainingScreen() {
                     }`,
     })
       .then((x) => {
-        setPartList(x.edges);
+        // Add a mock training part for demonstration
+        const mockPart = {
+          node: {
+            nodeId: "demo-arm-101",
+            part_name: "arm-101",
+            active: true,
+          },
+        };
+
+        setPartList([mockPart, ...x.edges]);
       })
       .catch((error) => {
         console.error("Failed to load parts:", error);
-        // Add some mock parts for testing if GraphQL fails
+        // Add mock parts for testing if GraphQL fails
         const mockParts = [
+          {
+            node: {
+              nodeId: "demo-arm-101",
+              part_name: "arm-101",
+              active: true,
+            },
+          },
           {
             node: {
               nodeId: "mock-1",

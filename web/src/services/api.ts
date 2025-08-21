@@ -226,7 +226,8 @@ export const authApi = {
 // Training API
 export const trainingApi = {
   startTraining: async (partId: string, modelType: "SIAMESE" | "RESNET") => {
-    if (useMockData) {
+    // Handle demo part with mock training
+    if (useMockData || partId === "demo-arm-101") {
       console.log(`Mock: Starting ${modelType} training for part ${partId}`);
       return createMockPromise({
         uuid: `mock-uuid-${Date.now()}`,
@@ -255,9 +256,10 @@ export const trainingApi = {
     uuid: string,
     modelType: "SIAMESE" | "RESNET"
   ) => {
-    if (useMockData) {
+    // Handle demo training status with mock data
+    if (useMockData || uuid.startsWith("mock-uuid-")) {
       // Mock progressive training status
-      const mockProgress = Math.min(100, (Date.now() % 60000) / 600); // 0-100 over 60 seconds
+      const mockProgress = Math.min(100, (Date.now() % 30000) / 300); // 0-100 over 30 seconds
       console.log(
         `Mock: Checking ${modelType} training status for ${uuid}, progress: ${mockProgress}%`
       );
