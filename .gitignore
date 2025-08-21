@@ -30,7 +30,18 @@ yarn-error.*
 *.pem
 
 # local env files
+.env
 .env*.local
 
 # typescript
 *.tsbuildinfo
+
+# Platform specific node_modules
+mobile/node_modules/
+web/node_modules/
+mobile/package-lock.json
+web/package-lock.json
+
+
+# Backend folder
+backend/

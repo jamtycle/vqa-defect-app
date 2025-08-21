@@ -1,0 +1,63 @@
+.web-header {
+  background-color: #5f46bd !important;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1) !important;
+  transition: all 0.3s ease;
+}
+
+.web-header.scrolled {
+  background-color: rgba(95, 70, 189, 0.95) !important;
+}
+
+.header-toolbar {
+  display: flex;
+  align-items: center;
+  padding: 0 8px !important;
+}
+
+.menu-button {
+  margin-right: 16px;
+}
+
+.header-title {
+  flex-grow: 1;
+}
+
+.header-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.training-status-bar {
+  width: 100%;
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.2px;
+  z-index: 1201;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+}
+
+@media (max-width: 768px) {
+  .header-toolbar {
+    min-height: 56px !important;
+    padding: 0 4px !important;
+  }
+
+  .menu-button {
+    margin-right: 8px;
+  }
+
+  .header-title {
+    font-size: 1.1rem !important;
+  }
+
+  .training-status-bar {
+    font-size: 13px;
+    min-height: 28px;
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+}
