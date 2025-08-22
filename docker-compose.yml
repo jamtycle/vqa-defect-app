@@ -1,25 +1,8 @@
 services:
-  aideals-package-server-backend:
-    container_name: aideals-package-server-backend
-    restart: on-failure:10
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
-    ports:
-      - "8000:8000"
-    environment:
-      - DB_URL=postgresql://localhost:5432/ai_deals_defect_db
-
-  qa-frontend:
-    container_name: qa-frontend
-    restart: on-failure:10
-    build:
-      context: ./web
-      dockerfile: Dockerfile
-    ports:
-      - "8002:3000"
-    depends_on:
-      - aideals-package-server-backend
-    environment:
-      - VITE_API_URL=http://aideals-package-server-backend:8000
-      - VITE_TRAINING_API_URL=http://aideals-package-server-backend:8000
+    qa-frontend:
+        container_name: qa-frontend
+        restart: on-failure:10
+        build:
+            context: .
+        ports:
+            - 8002:80
