@@ -3,6 +3,6 @@ services:
         container_name: qa-frontend
         restart: on-failure:10
         build:
-            context: .
+            context: ./client-frontend
         ports:
             - 8002:80
