@@ -1,52 +1,36 @@
-# AI Deals Surface Defect Detection
+This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
-This project contains both a React Native mobile application and a React web application for surface defect detection.
+## Getting Started
 
-## Project Structure
+First, run the development server:
 
-The project has been split into separate platforms:
-
-```
-ai-deals-surface-defect/
-├── mobile/                 # React Native mobile application
-│   ├── src/                # Mobile source code
-│   ├── package.json        # Mobile dependencies
-│   ├── App.tsx             # Mobile app entry point
-│   └── ...
-├── web/                    # React web application
-│   ├── src/                # Web source code
-│   ├── package.json        # Web dependencies
-│   ├── public/             # Web static files
-│   └── ...
-└── README.md               # This file
+```bash
+npm run dev
+# or
+yarn dev
+# or
+pnpm dev
+# or
+bun dev
 ```
 
-## Mobile Application (React Native)
+Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-## Web Application (React)
+You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
-Open [http://localhost:3001](http://localhost:3001) to view it in the browser
+This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
-- **Process Management**: Start and monitor defect detection processes
-- **Part Training**: Train the system to recognize new parts
-- **Dashboard**: Overview of system status and statistics
-- **Reports**: View detection results and analytics
-- **User Management**: Admin functionality for managing users
-- **History**: View past detection results
-- **Access Logs**: Track system access and usage
+## Learn More
 
-### Mobile (React Native)
+To learn more about Next.js, take a look at the following resources:
 
-- React Native
-- Expo
-- React Navigation
-- React Native Paper
-- TypeScript
+- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
+- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
 
-### Web (React)
+You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
 
-- React
-- Material-UI (MUI)
-- React Router
-- TypeScript
-- vite
+## Deploy on Vercel
+
+The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+
+Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.

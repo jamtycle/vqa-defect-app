@@ -1,25 +1,40 @@
 {
-  "name": "ai-deals-surface-defect",
-  "version": "1.0.0",
-  "description": "Surface defect detection application with mobile and web platforms",
+  "name": "qa-frontend",
+  "version": "0.1.0",
+  "private": true,
   "scripts": {
-    "mobile": "cd mobile && npm start",
-    "mobile:ios": "cd mobile && npm run ios",
-    "mobile:android": "cd mobile && npm run android",
-    "web": "cd web && npm start",
-    "web:build": "cd web && npm run build",
-    "install:mobile": "cd mobile && npm install",
-    "install:web": "cd web && npm install",
-    "install:all": "npm run install:mobile && npm run install:web"
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint"
   },
-  "keywords": [
-    "defect-detection",
-    "react-native",
-    "react",
-    "mobile",
-    "web"
+  "dependencies": {
+    "@supabase/ssr": "^0.10.2",
+    "@supabase/supabase-js": "^2.103.0",
+    "next": "16.2.3",
+    "react": "19.2.4",
+    "react-dom": "19.2.4"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "daisyui": "^5.5.19",
+    "eslint": "^9",
+    "eslint-config-next": "16.2.3",
+    "prettier": "^3.8.2",
+    "prettier-plugin-tailwindcss": "^0.7.2",
+    "supabase": "^2.90.0",
+    "tailwindcss": "^4",
+    "typescript": "^5"
+  },
+  "ignoreScripts": [
+    "sharp",
+    "unrs-resolver"
   ],
-  "author": "AI Deals",
-  "license": "UNLICENSED",
-  "private": true
+  "trustedDependencies": [
+    "sharp",
+    "unrs-resolver"
+  ]
 }
