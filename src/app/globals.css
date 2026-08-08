@@ -1,5 +1,17 @@
 @import "tailwindcss";
 
 @plugin "daisyui" {
-  themes: light --default, dark --prefersdark, sunset;
+    themes: sunset --default;
+}
+
+.viz-root {
+    --viz-surface: #0e171e;
+    --viz-series-1: #3987e5;
+    --viz-pass: #3987e5;
+    --viz-fail: #d03b3b;
+    --viz-ink: #ffffff;
+    --viz-muted: #898781;
+    --viz-grid: #2c2c2a;
+    --viz-axis: #383835;
+    --viz-border: rgba(255, 255, 255, 0.1);
 }

@@ -1,0 +1,1 @@
+supabase gen types typescript > src/types/database.types.ts

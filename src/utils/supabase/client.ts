@@ -1,6 +1,5 @@
 import { createBrowserClient } from "@supabase/ssr";
+import { supabase_key, supabase_url } from "@/lib/env";
+import type { Database } from "@/types/database.types";
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-
-export const createClient = () => createBrowserClient(supabaseUrl!, supabaseKey!);
+export const createClient = () => createBrowserClient<Database>(supabase_url, supabase_key);
