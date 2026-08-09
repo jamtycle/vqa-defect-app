@@ -4,6 +4,7 @@ node_modules
 .claude
 .env*
 !.env.example
+!.env.production
 *.tsbuildinfo
 docs
 supabase
