@@ -1,0 +1,11 @@
+node_modules
+.next
+.git
+.claude
+.env*
+!.env.example
+*.tsbuildinfo
+docs
+supabase
+db
+vqa-defect-app.zip

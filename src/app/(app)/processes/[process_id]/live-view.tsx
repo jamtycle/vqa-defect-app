@@ -11,8 +11,8 @@ import LiveCharts from "@/components/live-charts";
 import HistoryStrip from "@/components/history-strip";
 
 const strip_modes: Record<string, number[]> = {
-    "prev · prev · current": [-2, -1, 0],
-    "prev · current · next": [-1, 0, 1],
+    "current only": [0],
+    "prev · current": [-1, 0],
 };
 
 type Props = {
@@ -44,7 +44,7 @@ export default function LiveView({ process_id, name, start_datetime, running, st
     const socket_error = useLiveStore((_state) => _state.error);
 
     const [cursor, setCursor] = useState<number | null>(null);
-    const [mode, setMode] = useState<string>("prev · prev · current");
+    const [mode, setMode] = useState<string>("prev · current");
     const [threshold, setThreshold] = useState(0.5);
     const [uploading, setUploading] = useState(false);
     const [upload_error, setUploadError] = useState<string | null>(null);

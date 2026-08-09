@@ -19,6 +19,7 @@ import {
     YAxis,
 } from "recharts";
 import type { LiveImage } from "@/stores/live";
+import { max_severity_ratio, parse_thermal_result, worst_verdict } from "@/lib/thermal-result";
 
 const axis_style = { fill: "var(--viz-muted)", fontSize: 11 };
 
@@ -31,6 +32,12 @@ const tooltip_style = {
 };
 
 const bin_count = 10;
+
+const verdict_colors: Record<string, string> = {
+    ALERT: "var(--viz-fail)",
+    WATCH: "#eab308",
+    OK: "var(--viz-pass)",
+};
 
 type Props = {
     images: LiveImage[];
@@ -69,6 +76,31 @@ export default function LiveCharts({ images, threshold, onThresholdChange }: Pro
         ];
     }, [scored, threshold]);
 
+    const thermal = useMemo(() => {
+        const rows = images
+            .map((_image, _index) => {
+                const parsed = parse_thermal_result(_image.raw_result);
+                if (!parsed) return null;
+                const outputs = Object.values(parsed.models);
+                const severity_ratio = Math.max(0, ...outputs.map(max_severity_ratio));
+                const verdicts = outputs.map(worst_verdict);
+                const verdict = verdicts.includes("ALERT")
+                    ? "ALERT"
+                    : verdicts.includes("WATCH")
+                      ? "WATCH"
+                      : (verdicts[0] ?? "UNKNOWN");
+                return { index: _index + 1, severity_ratio, verdict };
+            })
+            .filter((_row): _row is { index: number; severity_ratio: number; verdict: string } => _row !== null);
+
+        const verdict_counts = rows.reduce<Record<string, number>>((_acc, _row) => {
+            _acc[_row.verdict] = (_acc[_row.verdict] ?? 0) + 1;
+            return _acc;
+        }, {});
+
+        return { rows, verdict_split: Object.entries(verdict_counts).map(([_name, _value]) => ({ name: _name, value: _value })) };
+    }, [images]);
+
     if (images.length === 0) return <p className="opacity-70">No results yet.</p>;
 
     return (
@@ -90,6 +122,59 @@ export default function LiveCharts({ images, threshold, onThresholdChange }: Pro
                     {scored.length} scored{unscored > 0 && `, ${unscored} unscored (confidence null)`}
                 </span>
             </div>
+
+            {thermal.rows.length > 0 && (
+                <div className="grid gap-4 lg:grid-cols-2">
+                    <figure className="bg-base-100 rounded-box p-4">
+                        <figcaption className="mb-2 font-medium">Severity ratio over sequence</figcaption>
+                        <ResponsiveContainer width="100%" height={220}>
+                            <LineChart data={thermal.rows} margin={{ top: 4, right: 8, bottom: 4, left: -16 }}>
+                                <CartesianGrid stroke="var(--viz-grid)" vertical={false} />
+                                <XAxis dataKey="index" tick={axis_style} stroke="var(--viz-axis)" />
+                                <YAxis tick={axis_style} stroke="var(--viz-axis)" />
+                                <Tooltip contentStyle={tooltip_style} cursor={{ stroke: "var(--viz-axis)" }} />
+                                <Line
+                                    type="monotone"
+                                    dataKey="severity_ratio"
+                                    stroke="var(--viz-series-1)"
+                                    strokeWidth={2}
+                                    dot={false}
+                                    isAnimationActive={false}
+                                />
+                            </LineChart>
+                        </ResponsiveContainer>
+                    </figure>
+
+                    <figure className="bg-base-100 rounded-box p-4">
+                        <figcaption className="mb-2 font-medium">Verdict distribution</figcaption>
+                        <ResponsiveContainer width="100%" height={220}>
+                            <PieChart>
+                                <Pie
+                                    data={thermal.verdict_split}
+                                    dataKey="value"
+                                    nameKey="name"
+                                    innerRadius={45}
+                                    outerRadius={75}
+                                    paddingAngle={2}
+                                    stroke="var(--viz-surface)"
+                                    strokeWidth={2}
+                                    label={({ name, value }) => `${name}: ${value}`}
+                                    isAnimationActive={false}
+                                >
+                                    {thermal.verdict_split.map((_slice) => (
+                                        <Cell key={_slice.name} fill={verdict_colors[_slice.name] ?? "var(--viz-muted)"} />
+                                    ))}
+                                </Pie>
+                                <Legend />
+                                <Tooltip contentStyle={tooltip_style} />
+                            </PieChart>
+                        </ResponsiveContainer>
+                        <p className="mt-2 text-xs opacity-70">
+                            Worst verdict per image across every thermal model that scored it.
+                        </p>
+                    </figure>
+                </div>
+            )}
 
             <div className="grid gap-4 lg:grid-cols-2">
                 <figure className="bg-base-100 rounded-box p-4">

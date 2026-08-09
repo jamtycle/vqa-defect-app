@@ -1,18 +1,17 @@
 import { notFound } from "next/navigation";
-import { ApiError, error_message, request } from "@/lib/api-server";
-import { company_id } from "@/lib/env";
+import { error_message, request } from "@/lib/api-server";
 import {
-    ai_model_list_schema,
-    model_list_schema,
-    part_schema,
     sample_list_schema,
     train_job_list_schema,
     type AiModel,
-    type ModelTrain,
     type Part,
+    type Pipeline,
     type Sample,
     type TrainJob,
 } from "@/lib/schemas";
+import { getPart } from "@/server/parts";
+import { getPipelines } from "@/server/pipelines";
+import { getAIModels } from "@/server/aiModels";
 import StatCard from "@/components/stat-card";
 import Tabs from "@/components/tabs";
 import { update_part } from "@/app/(app)/parts/actions";
@@ -33,30 +32,28 @@ export default async function PartDetailPage({ params, searchParams }: Props) {
     const current = TABS.some((_tab) => _tab.key === tab) ? tab! : "settings";
     const base = `/parts/${part_id}`;
 
-    let part: Part;
+    let part: Part | null;
     try {
-        part = await request(`/parts/${part_id}`, part_schema);
+        part = await getPart(part_id);
     } catch (_error) {
-        if (_error instanceof ApiError && _error.status === 404) notFound();
         return (
             <div role="alert" className="alert alert-error rounded-box">
                 <span>{error_message(_error)}</span>
             </div>
         );
     }
+    if (!part) notFound();
 
-    let models: ModelTrain[] = [];
+    let pipelines: Pipeline[] = [];
     try {
-        models = await request(`/models?company_id=${company_id}&limit=200`, model_list_schema).then(
-            (_page) => _page.items,
-        );
+        pipelines = await getPipelines();
     } catch {
-        models = [];
+        pipelines = [];
     }
 
     let base_models: AiModel[] = [];
     try {
-        base_models = await request(`/ai-models?limit=200`, ai_model_list_schema).then((_page) => _page.items);
+        base_models = await getAIModels();
     } catch {
         base_models = [];
     }
@@ -79,7 +76,7 @@ export default async function PartDetailPage({ params, searchParams }: Props) {
         train_jobs_error = error_message(_error);
     }
 
-    const model_label = models.find((_model) => _model.id === part.default_model_id)?.model_path ?? "—";
+    const pipeline_label = pipelines.find((_pipeline) => _pipeline.id === part.pipeline_id)?.name ?? "—";
 
     return (
         <div className="flex min-h-0 flex-1 flex-col gap-4">
@@ -101,7 +98,7 @@ export default async function PartDetailPage({ params, searchParams }: Props) {
 
             <div className="flex gap-3 overflow-x-auto pb-1">
                 <StatCard label="Samples" value={String(samples.length)} />
-                <StatCard label="Default model" value={model_label} />
+                <StatCard label="Pipeline" value={pipeline_label} />
                 <StatCard label="State" value={part.enable ? "enabled" : "disabled"} />
             </div>
 
@@ -123,25 +120,24 @@ export default async function PartDetailPage({ params, searchParams }: Props) {
                                 />
                             </div>
                             <div className="flex flex-col gap-1.5">
-                                <label className="text-base-content/70 text-sm font-medium">Default model</label>
+                                <label className="text-base-content/70 text-sm font-medium">Pipeline</label>
                                 <select
-                                    name="default_model_id"
+                                    name="pipeline_id"
                                     required
-                                    defaultValue={part.default_model_id ?? ""}
+                                    defaultValue={part.pipeline_id ?? ""}
                                     className="select w-full"
                                 >
                                     <option value="" disabled>
-                                        Default model
+                                        Pipeline
                                     </option>
-                                    {models.map((_model) => (
-                                        <option key={_model.id} value={_model.id}>
-                                            {_model.model_path}
+                                    {pipelines.map((_pipeline) => (
+                                        <option key={_pipeline.id} value={_pipeline.id}>
+                                            {_pipeline.name}
                                         </option>
                                     ))}
                                 </select>
                                 <span className="text-base-content/50 text-xs">
-                                    Prefills the picker only. POST /processes still requires an explicit
-                                    model_train_id.
+                                    The ordered sequence of models a process against this part will run.
                                 </span>
                             </div>
                             <div className="flex flex-col gap-1.5">

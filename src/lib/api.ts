@@ -66,9 +66,13 @@ export const request = async <T>(
             throw new ApiError(response.status, `Non-JSON response from ${_path}.`);
         }
     }
+
     const parsed = _schema.safeParse(body);
     if (!parsed.success) {
-        throw new ApiError(response.status, `Unexpected response shape from ${_path}: ${z.prettifyError(parsed.error)}`);
+        const lines = z.prettifyError(parsed.error).split("\n");
+        const shown = lines.slice(0, 6).join("\n");
+        const rest = lines.length > 6 ? `\n… and ${lines.length - 6} more` : "";
+        throw new ApiError(response.status, `Unexpected response shape from ${_path}: ${shown}${rest}`);
     }
     return parsed.data;
 };
@@ -86,6 +90,14 @@ export const patch_json = <T>(_path: string, _schema: z.ZodType<T>, _body: unkno
         _path,
         _schema,
         { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(_body) },
+        _token,
+    );
+
+export const put_json = <T>(_path: string, _schema: z.ZodType<T>, _body: unknown, _token?: string | null) =>
+    request(
+        _path,
+        _schema,
+        { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(_body) },
         _token,
     );
 

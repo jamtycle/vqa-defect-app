@@ -5,12 +5,18 @@ import { error_message, request } from "@/lib/api-client";
 import { sample_list_schema, sample_upload_schema, unknown_response_schema, type Sample } from "@/lib/schemas";
 
 type Props = { part_id: string; initial: Sample[]; initial_error: string | null };
+type PreviewableSample = Sample & { signed_url: string };
+
+const DISPLAY_LIMIT = 50;
 
 export default function Samples({ part_id, initial, initial_error }: Props) {
     const [samples, setSamples] = useState<Sample[]>(initial);
     const [error, setError] = useState<string | null>(initial_error);
     const [busy, setBusy] = useState(false);
     const input_ref = useRef<HTMLInputElement>(null);
+
+    const previewable = samples.filter((_sample): _sample is PreviewableSample => _sample.signed_url !== null);
+    const visible = previewable.slice(0, DISPLAY_LIMIT);
 
     const refresh = async () => {
         try {
@@ -80,7 +86,14 @@ export default function Samples({ part_id, initial, initial_error }: Props) {
             <form onSubmit={on_upload} className="flex items-center justify-between gap-2">
                 <span className="text-base-content/60 text-xs font-medium tracking-wide uppercase">
                     Images
-                    {samples.length > 0 && <span className="text-base-content/40 ml-1">({samples.length})</span>}
+                    {previewable.length > 0 && (
+                        <span className="text-base-content/40 ml-1">
+                            ({visible.length < previewable.length
+                                ? `showing ${visible.length} of ${previewable.length}`
+                                : previewable.length}
+                            )
+                        </span>
+                    )}
                 </span>
                 <div className="flex items-center gap-2">
                     <input
@@ -97,7 +110,7 @@ export default function Samples({ part_id, initial, initial_error }: Props) {
                 </div>
             </form>
 
-            {samples.length === 0 ? (
+            {visible.length === 0 ? (
                 <div className="border-base-300 text-base-content/30 flex aspect-video w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed">
                     <svg className="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path
@@ -111,10 +124,14 @@ export default function Samples({ part_id, initial, initial_error }: Props) {
                 </div>
             ) : (
                 <ul className="grid grid-cols-3 gap-2">
-                    {samples.map((_sample) => (
+                    {visible.map((_sample) => (
                         <li key={_sample.sample_path} className="group relative aspect-square overflow-hidden rounded-lg">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src={_sample.signed_url} alt={_sample.file_name} className="h-full w-full object-cover" />
+                            <img
+                                src={_sample.signed_url}
+                                alt={_sample.file_name}
+                                className="h-full w-full object-cover"
+                            />
                             <div className="absolute inset-0 flex items-end justify-between gap-1 bg-gradient-to-t from-black/70 to-transparent p-1.5 opacity-0 transition-opacity group-hover:opacity-100">
                                 <span className="truncate text-xs text-white" title={_sample.file_name}>
                                     {_sample.file_name}

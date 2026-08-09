@@ -1,11 +1,11 @@
 import { notFound } from "next/navigation";
-import { ApiError, error_message, request } from "@/lib/api-server";
-import { company_id } from "@/lib/env";
+import { error_message } from "@/lib/api";
 import { format_train_time } from "@/lib/format";
-import { ai_model_schema, model_list_schema, type AiModel, type ModelTrain } from "@/lib/schemas";
+import { type AiModel, type ModelTrain } from "@/lib/schemas";
+import { getAIModel } from "@/server/aiModels";
+import { getModelTrains } from "@/server/modelTrains";
 import StatCard from "@/components/stat-card";
 import Tabs from "@/components/tabs";
-import Pipeline from "@/app/(app)/models/pipeline";
 import {
     create_model_train,
     delete_ai_model,
@@ -19,7 +19,6 @@ type Props = { params: Promise<{ model_id: string }>; searchParams: Promise<{ ta
 const TABS = [
     { key: "settings", label: "Settings" },
     { key: "trains", label: "Trained artifacts" },
-    { key: "pipeline", label: "Pipeline" },
 ];
 
 export default async function ModelDetailPage({ params, searchParams }: Props) {
@@ -28,24 +27,21 @@ export default async function ModelDetailPage({ params, searchParams }: Props) {
     const current = TABS.some((_tab) => _tab.key === tab) ? tab! : "settings";
     const base = `/models/${model_id}`;
 
-    let model: AiModel;
+    let model: AiModel | null;
     try {
-        model = await request(`/ai-models/${model_id}`, ai_model_schema);
+        model = await getAIModel(model_id);
     } catch (_error) {
-        if (_error instanceof ApiError && _error.status === 404) notFound();
         return (
             <div role="alert" className="alert alert-error rounded-box">
                 <span>{error_message(_error)}</span>
             </div>
         );
     }
+    if (!model) notFound();
 
     let train_list: ModelTrain[] = [];
     try {
-        train_list = await request(
-            `/models?company_id=${company_id}&model_id=${model_id}&limit=200`,
-            model_list_schema,
-        ).then((_page) => _page.items);
+        train_list = await getModelTrains(model_id);
     } catch {
         train_list = [];
     }
@@ -101,15 +97,6 @@ export default async function ModelDetailPage({ params, searchParams }: Props) {
                                 name="model_name"
                                 required
                                 defaultValue={model.model_name}
-                                className="input input-bordered w-full"
-                            />
-                        </div>
-                        <div className="flex flex-col gap-1.5">
-                            <label className="text-base-content/70 text-sm font-medium">Base path</label>
-                            <input
-                                name="model_base_path"
-                                required
-                                defaultValue={model.model_base_path}
                                 className="input input-bordered w-full"
                             />
                         </div>
@@ -176,7 +163,7 @@ export default async function ModelDetailPage({ params, searchParams }: Props) {
                                         />
                                         <textarea
                                             name="model_config"
-                                            defaultValue={JSON.stringify(_train.config ?? {}, null, 2)}
+                                            defaultValue={JSON.stringify(_train.model_config ?? {}, null, 2)}
                                             className="textarea textarea-bordered textarea-sm w-full font-mono md:col-span-2"
                                         />
                                         <button type="submit" className="btn btn-sm btn-primary md:col-span-2">
@@ -219,24 +206,6 @@ export default async function ModelDetailPage({ params, searchParams }: Props) {
                                 </button>
                             </form>
                         </div>
-                    </div>
-                )}
-
-                {current === "pipeline" && (
-                    <div className="flex flex-col gap-3">
-                        {/* <div role="alert" className="alert alert-warning rounded-box">
-                            <span>
-                                <code>/pipelines</code> exists in the API but currently returns 500 — the{" "}
-                                <code>pipeline</code> and <code>pipeline_step</code> tables have not been created yet.
-                                This ordering is local to the page and is lost on refresh. See FRONTEND.md.
-                            </span>
-                        </div> */}
-                        <Pipeline
-                            steps={train_list.map((_train) => ({
-                                id: _train.id,
-                                label: _train.model_path,
-                            }))}
-                        />
                     </div>
                 )}
             </div>

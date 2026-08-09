@@ -2,17 +2,15 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { error_message, patch_json, post_json, request } from "@/lib/api-server";
-import { company_id } from "@/lib/env";
+import { error_message } from "@/lib/api";
 import {
-    ai_model_schema,
     create_ai_model_form_schema,
     create_model_train_form_schema,
-    model_train_schema,
-    soft_delete_schema,
     update_ai_model_form_schema,
     update_model_train_form_schema,
 } from "@/lib/schemas";
+import { createAiModel, deleteAiModel, updateAiModel } from "@/server/aiModels";
+import { createModelTrain, deleteModelTrain, updateModelTrain } from "@/server/modelTrains";
 
 const issues = (_error: { issues: { message: string }[] }) =>
     _error.issues.map((_issue) => _issue.message).join(" ");
@@ -41,7 +39,7 @@ export const create_ai_model = async (_form_data: FormData) => {
     else {
         let created;
         try {
-            created = await post_json("/ai-models", ai_model_schema, parsed.data);
+            created = await createAiModel(parsed.data);
         } catch (_error) {
             fail(target, error_message(_error));
         }
@@ -57,7 +55,7 @@ export const update_ai_model = async (_form_data: FormData) => {
     else {
         const { id, ...fields } = parsed.data;
         try {
-            await patch_json(`/ai-models/${id}`, ai_model_schema, fields);
+            await updateAiModel(id, fields);
         } catch (_error) {
             fail(target, error_message(_error));
         }
@@ -68,7 +66,7 @@ export const update_ai_model = async (_form_data: FormData) => {
 export const delete_ai_model = async (_form_data: FormData) => {
     const id = String(_form_data.get("id") ?? "");
     try {
-        await request(`/ai-models/${id}`, soft_delete_schema, { method: "DELETE" });
+        await deleteAiModel(id);
     } catch (_error) {
         fail("/models", error_message(_error));
     }
@@ -80,9 +78,8 @@ export const create_model_train = async (_form_data: FormData) => {
     const parsed = create_model_train_form_schema.safeParse(Object.fromEntries(_form_data));
     if (!parsed.success) fail(target, issues(parsed.error));
     else {
-        const { model_config, ...fields } = parsed.data;
         try {
-            await post_json("/models", model_train_schema, { ...fields, company_id, config: model_config });
+            await createModelTrain(parsed.data);
         } catch (_error) {
             fail(target, error_message(_error));
         }
@@ -95,9 +92,9 @@ export const update_model_train = async (_form_data: FormData) => {
     const parsed = update_model_train_form_schema.safeParse(Object.fromEntries(_form_data));
     if (!parsed.success) fail(target, issues(parsed.error));
     else {
-        const { id, model_config, model_id: _model_id, ...fields } = parsed.data;
+        const { id, model_id: _model_id, ...fields } = parsed.data;
         try {
-            await patch_json(`/models/${id}`, model_train_schema, { ...fields, config: model_config });
+            await updateModelTrain(id, fields);
         } catch (_error) {
             fail(target, error_message(_error));
         }
@@ -109,7 +106,7 @@ export const delete_model_train = async (_form_data: FormData) => {
     const target = return_path(_form_data);
     const id = String(_form_data.get("id") ?? "");
     try {
-        await request(`/models/${id}`, soft_delete_schema, { method: "DELETE" });
+        await deleteModelTrain(id);
     } catch (_error) {
         fail(target, error_message(_error));
     }

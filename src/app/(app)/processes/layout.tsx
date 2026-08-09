@@ -1,28 +1,19 @@
 import { error_message, request } from "@/lib/api-server";
-import { company_id } from "@/lib/env";
 import { format_date } from "@/lib/format";
-import {
-    model_list_schema,
-    part_page_schema,
-    process_list_schema,
-    type ModelTrain,
-    type Part,
-    type Process,
-} from "@/lib/schemas";
+import { process_list_schema, type Part, type Process } from "@/lib/schemas";
+import { getParts } from "@/server/parts";
 import ListPanel, { type PanelItem } from "@/components/list-panel";
 import { create_process } from "@/app/(app)/processes/actions";
 
 export default async function ProcessesLayout({ children }: Readonly<{ children: React.ReactNode }>) {
     let processes: Process[] = [];
     let parts: Part[] = [];
-    let models: ModelTrain[] = [];
     let load_error: string | null = null;
 
     try {
-        [processes, parts, models] = await Promise.all([
+        [processes, parts] = await Promise.all([
             request(`/processes?limit=200`, process_list_schema).then((_page) => _page.items),
-            request(`/parts?company_id=${company_id}&limit=200`, part_page_schema).then((_page) => _page.items),
-            request(`/models?company_id=${company_id}&limit=200`, model_list_schema).then((_page) => _page.items),
+            getParts(),
         ]);
     } catch (_error) {
         load_error = error_message(_error);
@@ -65,16 +56,6 @@ export default async function ProcessesLayout({ children }: Readonly<{ children:
                                 </option>
                             ))}
                         </select>
-                        <select name="model_train_id" required defaultValue="" className="select w-full">
-                            <option value="" disabled>
-                                Trained model
-                            </option>
-                            {models.map((_model) => (
-                                <option key={_model.id} value={_model.id}>
-                                    {_model.model_path}
-                                </option>
-                            ))}
-                        </select>
                         <input
                             name="name"
                             required
@@ -94,8 +75,8 @@ export default async function ProcessesLayout({ children }: Readonly<{ children:
                             Create process
                         </button>
                         <p className="text-base-content/50 text-xs">
-                            The model is not loaded here — it compiles lazily on the first image upload (or camera
-                            attach), so a bad <code>model_train_id</code> only surfaces then.
+                            The model runs through the part&apos;s pipeline and is not loaded here — it compiles
+                            lazily on the first image upload (or camera attach).
                         </p>
                     </form>
                 </div>

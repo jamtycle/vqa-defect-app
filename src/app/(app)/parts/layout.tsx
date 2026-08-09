@@ -1,19 +1,18 @@
-import { error_message, request } from "@/lib/api-server";
-import { company_id } from "@/lib/env";
-import { model_list_schema, part_page_schema, type ModelTrain, type Part } from "@/lib/schemas";
+import Link from "next/link";
+import { error_message } from "@/lib/api";
+import { type Part, type Pipeline } from "@/lib/schemas";
+import { getParts } from "@/server/parts";
+import { getPipelines } from "@/server/pipelines";
 import ListPanel, { type PanelItem } from "@/components/list-panel";
 import { create_part } from "@/app/(app)/parts/actions";
 
 export default async function PartsLayout({ children }: Readonly<{ children: React.ReactNode }>) {
     let parts: Part[] = [];
-    let models: ModelTrain[] = [];
+    let pipelines: Pipeline[] = [];
     let load_error: string | null = null;
 
     try {
-        [parts, models] = await Promise.all([
-            request(`/parts?company_id=${company_id}&limit=200`, part_page_schema).then((_page) => _page.items),
-            request(`/models?company_id=${company_id}&limit=200`, model_list_schema).then((_page) => _page.items),
-        ]);
+        [parts, pipelines] = await Promise.all([getParts(), getPipelines()]);
     } catch (_error) {
         load_error = error_message(_error);
     }
@@ -49,11 +48,13 @@ export default async function PartsLayout({ children }: Readonly<{ children: Rea
                             placeholder="Part name"
                             className="input input-bordered w-full"
                         />
-                        <select name="default_model_id" defaultValue="" className="select w-full">
-                            <option value="">Default model (optional)</option>
-                            {models.map((_model) => (
-                                <option key={_model.id} value={_model.id}>
-                                    {_model.model_path}
+                        <select name="pipeline_id" required defaultValue="" className="select w-full">
+                            <option value="" disabled>
+                                Pipeline
+                            </option>
+                            {pipelines.map((_pipeline) => (
+                                <option key={_pipeline.id} value={_pipeline.id}>
+                                    {_pipeline.name}
                                 </option>
                             ))}
                         </select>
@@ -67,8 +68,17 @@ export default async function PartsLayout({ children }: Readonly<{ children: Rea
                             Create part
                         </button>
                         <p className="text-base-content/50 text-xs">
-                            <code>default_model_id</code> only prefills the model picker — POST /processes always
-                            needs an explicit <code>model_train_id</code> or <code>pipeline_id</code>.
+                            Every part runs through one pipeline — its ordered sequence of models is what a process
+                            against this part will run.{" "}
+                            {pipelines.length === 0 && (
+                                <>
+                                    No pipelines exist yet —{" "}
+                                    <Link href="/pipelines" className="link">
+                                        create one
+                                    </Link>{" "}
+                                    first.
+                                </>
+                            )}
                         </p>
                     </form>
                 </div>

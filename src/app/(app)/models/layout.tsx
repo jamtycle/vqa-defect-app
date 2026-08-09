@@ -1,5 +1,6 @@
-import { error_message, request } from "@/lib/api-server";
-import { ai_model_list_schema, type AiModel } from "@/lib/schemas";
+import { error_message } from "@/lib/api";
+import { type AiModel } from "@/lib/schemas";
+import { getAIModels } from "@/server/aiModels";
 import ListPanel, { type PanelItem } from "@/components/list-panel";
 import { create_ai_model } from "@/app/(app)/models/actions";
 
@@ -8,7 +9,7 @@ export default async function ModelsLayout({ children }: Readonly<{ children: Re
     let load_error: string | null = null;
 
     try {
-        models = await request(`/ai-models?limit=200`, ai_model_list_schema).then((_page) => _page.items);
+        models = await getAIModels();
     } catch (_error) {
         load_error = error_message(_error);
     }
@@ -40,12 +41,6 @@ export default async function ModelsLayout({ children }: Readonly<{ children: Re
                         <input type="hidden" name="return_to" value="/models" />
                         <input name="model_code" required placeholder="Code" className="input input-bordered w-full" />
                         <input name="model_name" required placeholder="Name" className="input input-bordered w-full" />
-                        <input
-                            name="model_base_path"
-                            required
-                            placeholder="Base path"
-                            className="input input-bordered w-full"
-                        />
                         <textarea
                             name="description"
                             required

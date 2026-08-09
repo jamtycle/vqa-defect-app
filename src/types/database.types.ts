@@ -17,32 +17,38 @@ export type Database = {
       ai_model: {
         Row: {
           created_at: string
+          default_config: Json
           deleted_at: string | null
           description: string
           id: string
-          model_base_path: string
+          metadata: Json
           model_code: string
           model_name: string
+          requires_training: boolean
           update_at: string | null
         }
         Insert: {
           created_at?: string
+          default_config?: Json
           deleted_at?: string | null
           description: string
           id?: string
-          model_base_path: string
+          metadata?: Json
           model_code: string
           model_name: string
+          requires_training?: boolean
           update_at?: string | null
         }
         Update: {
           created_at?: string
+          default_config?: Json
           deleted_at?: string | null
           description?: string
           id?: string
-          model_base_path?: string
+          metadata?: Json
           model_code?: string
           model_name?: string
+          requires_training?: boolean
           update_at?: string | null
         }
         Relationships: []
@@ -228,11 +234,11 @@ export type Database = {
           config: Json
           created_at: string
           created_user_id: string | null
-          default_model_id: string | null
           deleted_at: string | null
           enable: boolean | null
           id: string
           part_name: string
+          pipeline_id: string | null
           update_at: string | null
         }
         Insert: {
@@ -240,11 +246,11 @@ export type Database = {
           config?: Json
           created_at?: string
           created_user_id?: string | null
-          default_model_id?: string | null
           deleted_at?: string | null
           enable?: boolean | null
           id?: string
           part_name: string
+          pipeline_id?: string | null
           update_at?: string | null
         }
         Update: {
@@ -252,11 +258,11 @@ export type Database = {
           config?: Json
           created_at?: string
           created_user_id?: string | null
-          default_model_id?: string | null
           deleted_at?: string | null
           enable?: boolean | null
           id?: string
           part_name?: string
+          pipeline_id?: string | null
           update_at?: string | null
         }
         Relationships: [
@@ -268,10 +274,84 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "part_default_model_id_fkey"
-            columns: ["default_model_id"]
+            foreignKeyName: "part_pipeline_id_fkey"
+            columns: ["pipeline_id"]
             isOneToOne: false
-            referencedRelation: "ai_model_train"
+            referencedRelation: "pipeline"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pipeline: {
+        Row: {
+          company_id: string
+          created_at: string
+          deleted_at: string | null
+          id: string
+          name: string
+          update_at: string | null
+        }
+        Insert: {
+          company_id: string
+          created_at?: string
+          deleted_at?: string | null
+          id?: string
+          name: string
+          update_at?: string | null
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          deleted_at?: string | null
+          id?: string
+          name?: string
+          update_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pipeline_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "company"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pipeline_step: {
+        Row: {
+          config: Json
+          id: string
+          model_id: string
+          pipeline_id: string
+          step_order: number
+        }
+        Insert: {
+          config?: Json
+          id?: string
+          model_id: string
+          pipeline_id: string
+          step_order: number
+        }
+        Update: {
+          config?: Json
+          id?: string
+          model_id?: string
+          pipeline_id?: string
+          step_order?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pipeline_step_model_id_fkey"
+            columns: ["model_id"]
+            isOneToOne: false
+            referencedRelation: "ai_model"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pipeline_step_pipeline_id_fkey"
+            columns: ["pipeline_id"]
+            isOneToOne: false
+            referencedRelation: "pipeline"
             referencedColumns: ["id"]
           },
         ]

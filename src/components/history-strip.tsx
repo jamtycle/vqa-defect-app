@@ -1,6 +1,7 @@
 "use client";
 
 import { media_url, file_name_of } from "@/lib/media";
+import ThermalFrame from "@/components/thermal-frame";
 import type { LiveImage } from "@/stores/live";
 
 type Props = {
@@ -32,8 +33,7 @@ export default function HistoryStrip({ images, threshold, current_index, onSelec
                             ].join(" ")}
                         >
                             <div className="aspect-square overflow-hidden rounded-lg">
-                                {/* eslint-disable-next-line @next/next/no-img-element */}
-                                <img
+                                <ThermalFrame
                                     src={media_url(_image.image_path, "thumbnail")}
                                     alt={_image.image_path}
                                     className="h-full w-full object-cover"
