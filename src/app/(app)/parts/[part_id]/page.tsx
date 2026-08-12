@@ -76,7 +76,7 @@ export default async function PartDetailPage({ params, searchParams }: Props) {
         train_jobs_error = error_message(_error);
     }
 
-    const pipeline_label = pipelines.find((_pipeline) => _pipeline.id === part.pipeline_id)?.name ?? "—";
+    const pipeline_label = pipelines.find((_pipeline) => _pipeline.id === part.pipeline_id)?.name ?? "-";
 
     return (
         <div className="flex min-h-0 flex-1 flex-col gap-4">
@@ -161,7 +161,7 @@ export default async function PartDetailPage({ params, searchParams }: Props) {
                                 {part.enable ? "Disable part" : "Enable part"}
                             </button>
                             <span className="text-base-content/50 ml-3 text-xs">
-                                Soft delete — there is no DELETE endpoint.
+                                Soft delete. There is no DELETE endpoint.
                             </span>
                         </form>
                     </div>
@@ -171,6 +171,7 @@ export default async function PartDetailPage({ params, searchParams }: Props) {
 
                 {current === "training" && (
                     <Training
+                        key={part.id}
                         part_id={part.id}
                         models={base_models}
                         initial_jobs={train_jobs}

@@ -1,9 +1,15 @@
 "use client";
 
 import { media_url } from "@/lib/media";
-import { parse_thermal_result } from "@/lib/thermal-result";
+import { model_summary, parse_thermal_result, svdd_summary } from "@/lib/thermal-result";
+import { verdict_tone, type Verdict } from "@/lib/verdict";
 import ThermalPanel from "@/components/thermal-panel";
+import SvddPanel from "@/components/svdd-panel";
 import ThermalFrame from "@/components/thermal-frame";
+import FrameStrip from "@/components/frame-strip";
+import ResultSection from "@/components/result-section";
+import ResultSummary from "@/components/result-summary";
+import RawOutput from "@/components/raw-output";
 import type { LiveImage } from "@/stores/live";
 
 type Props = {
@@ -14,17 +20,47 @@ type Props = {
 
 const slot_label = (_offset: number) => (_offset === 0 ? "Latest cycle" : "Previous cycle");
 
+const VerdictBadge = ({ verdict }: { verdict: Verdict }) => (
+    <span className={`badge badge-xs ${verdict_tone[verdict]}`}>{verdict}</span>
+);
+
 const Details = ({ image }: { image: LiveImage }) => {
     const thermal = parse_thermal_result(image.raw_result);
-    return thermal ? (
-        <ThermalPanel result={thermal} />
-    ) : (
-        <details className="text-xs">
-            <summary className="text-base-content/50 cursor-pointer">raw_result</summary>
-            <pre className="bg-base-300 mt-1 max-h-48 overflow-auto rounded-lg p-2">
-                {JSON.stringify(image.raw_result ?? null, null, 2)}
-            </pre>
-        </details>
+
+    return (
+        <div className="flex flex-col gap-3">
+            {thermal && <ResultSummary result={thermal} />}
+
+            {thermal && thermal.frame_paths.length > 0 && (
+                <ResultSection title={`Source frames · ${thermal.frame_paths.length}`} open>
+                    <FrameStrip result={thermal} />
+                </ResultSection>
+            )}
+
+            {thermal &&
+                Object.entries(thermal.models).map(([_code, _output]) => (
+                    <ResultSection
+                        key={_code}
+                        title={_code}
+                        badge={<VerdictBadge verdict={model_summary(_output).verdict} />}
+                    >
+                        <ThermalPanel model_code={_code} output={_output} />
+                    </ResultSection>
+                ))}
+
+            {thermal &&
+                Object.entries(thermal.svdd).map(([_code, _output]) => (
+                    <ResultSection
+                        key={_code}
+                        title={`${_code} · ${_output.results.length} frames`}
+                        badge={<VerdictBadge verdict={svdd_summary(_output).verdict} />}
+                    >
+                        <SvddPanel model_code={_code} result={_output} />
+                    </ResultSection>
+                ))}
+
+            <RawOutput raw_result={image.raw_result} />
+        </div>
     );
 };
 
@@ -61,7 +97,7 @@ export default function ImageStrip({ images, current_index, offsets = [-1, 0] }:
                 </figure>
 
                 {image && (
-                    <div className="min-w-0 max-w-3xl flex-1 overflow-x-auto">
+                    <div className="max-w-3xl min-w-0 flex-1 overflow-x-auto">
                         <Details image={image} />
                     </div>
                 )}

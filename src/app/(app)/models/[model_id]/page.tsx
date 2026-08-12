@@ -70,9 +70,9 @@ export default async function ModelDetailPage({ params, searchParams }: Props) {
             )}
 
             <div className="flex gap-3 overflow-x-auto pb-1">
-                <StatCard label="Code" value={model.model_code.trim() || "—"} />
+                <StatCard label="Code" value={model.model_code.trim() || "-"} />
                 <StatCard label="Artifacts" value={String(train_list.length)} />
-                <StatCard label="Newest train" value={newest ? format_train_time(newest.total_train_time_ms) : "—"} />
+                <StatCard label="Newest train" value={newest ? format_train_time(newest.total_train_time_ms) : "-"} />
             </div>
 
             <Tabs base={base} current={current} tabs={TABS} />

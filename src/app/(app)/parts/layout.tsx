@@ -68,11 +68,11 @@ export default async function PartsLayout({ children }: Readonly<{ children: Rea
                             Create part
                         </button>
                         <p className="text-base-content/50 text-xs">
-                            Every part runs through one pipeline — its ordered sequence of models is what a process
+                            Every part runs through one pipeline. Its ordered sequence of models is what a process
                             against this part will run.{" "}
                             {pipelines.length === 0 && (
                                 <>
-                                    No pipelines exist yet —{" "}
+                                    No pipelines exist yet.{" "}
                                     <Link href="/pipelines" className="link">
                                         create one
                                     </Link>{" "}

@@ -43,9 +43,7 @@ export default function Samples({ part_id, initial, initial_error }: Props) {
             });
             if (input_ref.current) input_ref.current.value = "";
             setError(
-                result.failed.length > 0
-                    ? result.failed.map((_f) => `${_f.file_name}: ${_f.error}`).join("; ")
-                    : null,
+                result.failed.length > 0 ? result.failed.map((_f) => `${_f.file_name}: ${_f.error}`).join("; ") : null,
             );
             await refresh();
         } catch (_error) {
@@ -57,11 +55,9 @@ export default function Samples({ part_id, initial, initial_error }: Props) {
     const on_remove = async (_file_name: string) => {
         setBusy(true);
         try {
-            await request(
-                `/parts/${part_id}/samples/${encodeURIComponent(_file_name)}`,
-                unknown_response_schema,
-                { method: "DELETE" },
-            );
+            await request(`/parts/${part_id}/samples/${encodeURIComponent(_file_name)}`, unknown_response_schema, {
+                method: "DELETE",
+            });
             setError(null);
         } catch (_error) {
             setError(error_message(_error));
@@ -74,7 +70,7 @@ export default function Samples({ part_id, initial, initial_error }: Props) {
         <div className="flex flex-col gap-3">
             <p className="text-sm opacity-70">
                 Stored in the private <code>part-samples</code> bucket under <code>{part_id}/</code>, owned by the
-                backend. There is no sample table — the path is the record.
+                backend. There is no sample table. The path is the record.
             </p>
 
             {error && (
@@ -88,7 +84,8 @@ export default function Samples({ part_id, initial, initial_error }: Props) {
                     Images
                     {previewable.length > 0 && (
                         <span className="text-base-content/40 ml-1">
-                            ({visible.length < previewable.length
+                            (
+                            {visible.length < previewable.length
                                 ? `showing ${visible.length} of ${previewable.length}`
                                 : previewable.length}
                             )
@@ -125,7 +122,10 @@ export default function Samples({ part_id, initial, initial_error }: Props) {
             ) : (
                 <ul className="grid grid-cols-3 gap-2">
                     {visible.map((_sample) => (
-                        <li key={_sample.sample_path} className="group relative aspect-square overflow-hidden rounded-lg">
+                        <li
+                            key={_sample.sample_path}
+                            className="group relative aspect-square overflow-hidden rounded-lg"
+                        >
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
                                 src={_sample.signed_url}

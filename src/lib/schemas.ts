@@ -129,8 +129,6 @@ export const sample_upload_schema = z.object({
     failed: z.array(z.object({ file_name: z.string(), error: z.string() })),
 });
 
-// DELETE /parts/{part_id}/samples/{file_name} has no documented response body shape,
-// so accept whatever comes back rather than assuming a schema.
 export const unknown_response_schema = z.unknown();
 
 export const train_job_schema = z.object({

@@ -24,9 +24,7 @@ export default async function ProcessesLayout({ children }: Readonly<{ children:
         href: `/processes/${_process.id}`,
         title: _process.name ?? "Unnamed process",
         subtitle: format_date(_process.start_datetime),
-        badge: _process.end_datetime
-            ? { label: "done", tone: "ghost" }
-            : { label: "running", tone: "success" },
+        badge: _process.end_datetime ? { label: "done", tone: "ghost" } : { label: "running", tone: "success" },
     }));
 
     return (
@@ -62,7 +60,12 @@ export default async function ProcessesLayout({ children }: Readonly<{ children:
                             placeholder="Process name"
                             className="input input-bordered w-full"
                         />
-                        <input name="start_date" type="datetime-local" required className="input input-bordered w-full" />
+                        <input
+                            name="start_date"
+                            type="datetime-local"
+                            required
+                            className="input input-bordered w-full"
+                        />
                         <input
                             name="frequency_ms"
                             type="number"
@@ -75,8 +78,8 @@ export default async function ProcessesLayout({ children }: Readonly<{ children:
                             Create process
                         </button>
                         <p className="text-base-content/50 text-xs">
-                            The model runs through the part&apos;s pipeline and is not loaded here — it compiles
-                            lazily on the first image upload (or camera attach).
+                            The model runs through the part&apos;s pipeline and is not loaded here. It compiles lazily
+                            on the first image upload (or camera attach).
                         </p>
                     </form>
                 </div>
